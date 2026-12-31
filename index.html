@@ -29,7 +29,7 @@
 <noscript><style>
 html,body{height:auto;overflow:auto}
 main{height:auto;min-height:100vh;overflow:visible;user-select:text;-webkit-user-select:text}
-#mundo,#nieve,#cake,#subida,#juego,#dosmil,#piano,#ruleta,#marcador,#elige,#tabla,#cortina,#fx,#telon,#hot,#say,#sheet{display:none}
+#mundo,#nieve,#cake,#subida,#juego,#dosmil,#piano,#vuela,#ruleta,#marcador,#elige,#tabla,#cortina,#fx,#telon,#hot,#say,#sheet{display:none}
 .sinjs{max-width:30em;margin:0 auto;padding:34px 24px 56px;color:#fff;font-size:19px;line-height:1.5}
 .sinjs h1{font-size:40px;text-align:center;margin:10px 0 22px}
 .sinjs img{display:block;width:210px;height:210px;margin:0 auto}
@@ -2328,11 +2328,12 @@ button,
 }
 #tabla .fichas button {
   min-height: 44px;
-  margin: 0 4px;
-  padding: 4px 22px;
+  margin: 0 3px;
+  padding: 4px clamp(8px, 2.9vw, 22px);
   border: 3px solid transparent;
   background: rgba(255, 255, 255, 0.16);
-  font-size: 18px;
+  font-size: clamp(15px, 4.6vw, 18px);
+  white-space: nowrap;
 }
 #tabla .fichas button[aria-pressed='true'] {
   border-color: var(--ink);
@@ -2816,8 +2817,9 @@ button,
     padding-left: 40%;
   }
 }
-/* El piano (097-piano.js): un lienzo y nada más */
-#piano {
+/* El piano y el que vuela (097, 098): un lienzo y nada más */
+#piano,
+#vuela {
   position: absolute;
   left: 0;
   right: 0;
@@ -2830,10 +2832,12 @@ button,
   touch-action: none;
   cursor: pointer;
 }
-#piano.on {
+#piano.on,
+#vuela.on {
   visibility: visible;
 }
-#piano canvas {
+#piano canvas,
+#vuela canvas {
   position: absolute;
   left: 0;
   top: 0;
@@ -3224,6 +3228,7 @@ button,
 <div id="juego" aria-hidden="true"><div id="jfondo"></div><canvas id="jlienzo"></canvas></div>
 <div id="dosmil" aria-hidden="true"></div>
 <div id="piano" aria-hidden="true"></div>
+<div id="vuela" aria-hidden="true"></div>
 <div id="ruleta" aria-hidden="true"></div>
 <div id="say" class="lt" aria-live="polite"><h1 class="big" aria-label="¡Feliz cumple, Laura!"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xNCAtNCAzNjkgMTc0IiB3aWR0aD0iMzY5IiBoZWlnaHQ9IjE3NCI+PGRlZnM+PGcgaWQ9ImxldHJhMCI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzAuNSAxNTQpIHJvdGF0ZSgtNCkgc2NhbGUoMC4xMTIpIHRyYW5zbGF0ZSgtMjcyIDApIiBmaWxsPSJpbmhlcml0Ij48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwIDApIiBkPSJNMTI0IDBRNzQgMCA1NyAtNlE0MCAtMTEgNDAgLTI0Vi02NDZRNDAgLTY2OCA5OCAtNjkwUTE1NiAtNzExIDIyOCAtNzExUTI5MiAtNzExIDMxMiAtNjg0UTMxOSAtNjc0IDMxOSAtNjY0Vi0yMjFRNDQxIC0yMjkgNTAzIC0yMjlRNTI0IC0yMjkgNTI0IC0xNjJRNTI0IC05NiA1MTUgLTQ4UTUwNiAwIDQ5MSAwWiIvPjwvZz48L2c+PGcgaWQ9ImxldHJhMSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTUuMSAxNTApIHJvdGF0ZSgzKSBzY2FsZSgwLjExMikgdHJhbnNsYXRlKC0zMzIgMCkiIGZpbGw9ImluaGVyaXQiPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMCkiIGQ9Ik0yMjUgOVExMzQgOSA4MiAtMzRRNjEgLTUyIDQ2IC04N1EzMCAtMTIyIDMwIC0xNjlRMzAgLTIxNiA1MiAtMjUxUTc1IC0yODYgMTA3IC0zMDVRMTM5IC0zMjQgMTgyIC0zMzZRMjQ3IC0zNTMgMzI1IC0zNTNIMzU4UTM1OCAtMzk0IDMzMCAtNDExUTMxOCAtNDE4IDI5NCAtNDE4UTI2OSAtNDE4IDIzNCAtNDA1UTIwMCAtMzkyIDE3NyAtMzc4UTE1NCAtMzY1IDE0NiAtMzY1UTEyOCAtMzY1IDk3IC00MTJRNjYgLTQ2MCA2NiAtNDk5UTY2IC01MTIgMTAzIC01MzNRMTQwIC01NTQgMjA4IC01NzJRMjc1IC01ODkgMzM5IC01ODlRNDAzIC01ODkgNDUwIC01NzhRNDk2IC01NjggNTI2IC01NTNRNTU1IC01MzggNTc2IC01MTNRNTk2IC00ODggNjA2IC00NjhRNjE3IC00NDggNjIyIC00MTZRNjI5IC0zNzkgNjI5IC0zMjVWLTI0UTYyOSAtMTMgNTc2IC02UTUyMiAwIDQ3MCAwUTQxNyAwIDQwMiAtM1EzODYgLTYgMzgzIC0xMFEzODAgLTE0IDM3OCAtMjRMMzcwIC04MUgzNjJRMzM3IDkgMjI1IDlaTTM1OSAtMTU3Vi0yNzRRMzMzIC0yNzQgMzE3IC0yNTJRMzAxIC0yMzAgMzAxIC0yMDJRMzAxIC0xMzYgMzMxIC0xMzZRMzQ0IC0xMzYgMzUyIC0xNDJRMzU5IC0xNDkgMzU5IC0xNTdaIi8+PC9nPjwvZz48ZyBpZD0ibGV0cmEyIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNzIuMyAxNTMpIHJvdGF0ZSgtMykgc2NhbGUoMC4xMTIpIHRyYW5zbGF0ZSgtMzM5IDApIiBmaWxsPSJpbmhlcml0Ij48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwIDApIiBkPSJNMjM2IDlRMTI0IDkgODAgLTQ5UTM1IC0xMDcgMzUgLTI1MVYtNTIzUTM1IC01NDMgOTQgLTU2MlExNTMgLTU4MCAyMTggLTU4MFEzMDUgLTU4MCAzMDUgLTUzNVYtMjgxUTMwNSAtMjA1IDMxMSAtMTcwUTMxNyAtMTM2IDM0MSAtMTM2UTM3MyAtMTM2IDM3MyAtMTYzVi01MjNRMzczIC01NDQgNDM1IC01NjJRNDk3IC01ODAgNTcwIC01ODBRNjQzIC01ODAgNjQzIC01NDFWLTI2UTY0MyAtMTIgNTgwIC02UTUxNyAwIDQ1NiAwUTM5NSAwIDM5NCAtMTZMMzg0IC04MUgzNzZRMzY3IC00NSAzNDAgLTIyUTMyNiAtMTAgMjk4IDBRMjcxIDkgMjM2IDlaIi8+PC9nPjwvZz48ZyBpZD0ibGV0cmEzIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNDAgMTQ4KSByb3RhdGUoMykgc2NhbGUoMC4xMTIpIHRyYW5zbGF0ZSgtMjkzIDApIiBmaWxsPSJpbmhlcml0Ij48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwIDApIiBkPSJNMzA1IC0zMTZWLTI0UTMwNSAtMTMgMjQ4IC02UTE5MiAwIDEzMiAwUTcxIDAgNTMgLTZRMzUgLTExIDM1IC0yNFYtNTE3UTM1IC01MzYgOTAgLTU1OFExNDYgLTU4MCAyMTIgLTU4MFEyNzcgLTU4MCAyODUgLTU0NEwyOTUgLTQ5OEgzMDJRMzE2IC01MzYgMzY5IC01NjJRNDIyIC01ODkgNDc1IC01ODlRNTI4IC01ODkgNTUwIC01NzJRNTcxIC01NTUgNTcxIC01MjhRNTcxIC01MDIgNTY3IC00NjFRNTYzIC00MjAgNTQ4IC0zNzJRNTMyIC0zMjQgNTA3IC0zMjRRNDk3IC0zMjQgNDQ0IC0zMzlRMzkxIC0zNTQgMzU2IC0zNTRRMzIyIC0zNTQgMzE0IC0zNDRRMzA1IC0zMzQgMzA1IC0zMTZaIi8+PC9nPjwvZz48ZyBpZD0ibGV0cmE0Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMDcgMTUzKSByb3RhdGUoLTIpIHNjYWxlKDAuMTEyKSB0cmFuc2xhdGUoLTMzMiAwKSIgZmlsbD0iaW5oZXJpdCI+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAwKSIgZD0iTTIyNSA5UTEzNCA5IDgyIC0zNFE2MSAtNTIgNDYgLTg3UTMwIC0xMjIgMzAgLTE2OVEzMCAtMjE2IDUyIC0yNTFRNzUgLTI4NiAxMDcgLTMwNVExMzkgLTMyNCAxODIgLTMzNlEyNDcgLTM1MyAzMjUgLTM1M0gzNThRMzU4IC0zOTQgMzMwIC00MTFRMzE4IC00MTggMjk0IC00MThRMjY5IC00MTggMjM0IC00MDVRMjAwIC0zOTIgMTc3IC0zNzhRMTU0IC0zNjUgMTQ2IC0zNjVRMTI4IC0zNjUgOTcgLTQxMlE2NiAtNDYwIDY2IC00OTlRNjYgLTUxMiAxMDMgLTUzM1ExNDAgLTU1NCAyMDggLTU3MlEyNzUgLTU4OSAzMzkgLTU4OVE0MDMgLTU4OSA0NTAgLTU3OFE0OTYgLTU2OCA1MjYgLTU1M1E1NTUgLTUzOCA1NzYgLTUxM1E1OTYgLTQ4OCA2MDYgLTQ2OFE2MTcgLTQ0OCA2MjIgLTQxNlE2MjkgLTM3OSA2MjkgLTMyNVYtMjRRNjI5IC0xMyA1NzYgLTZRNTIyIDAgNDcwIDBRNDE3IDAgNDAyIC0zUTM4NiAtNiAzODMgLTEwUTM4MCAtMTQgMzc4IC0yNEwzNzAgLTgxSDM2MlEzMzcgOSAyMjUgOVpNMzU5IC0xNTdWLTI3NFEzMzMgLTI3NCAzMTcgLTI1MlEzMDEgLTIzMCAzMDEgLTIwMlEzMDEgLTEzNiAzMzEgLTEzNlEzNDQgLTEzNiAzNTIgLTE0MlEzNTkgLTE0OSAzNTkgLTE1N1oiLz48L2c+PC9nPjwvZGVmcz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0My45IC00KSBzY2FsZSguOTYpIj48cGF0aCBkPSJNNCAxOEg0NlY1OEg0TDE3IDM4Wk0yNjAgMThIMjE4VjU4SDI2MEwyNDcgMzhaIiBmaWxsPSIjQjUxODVEIiBzdHJva2U9IiMyQjE1NTMiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjYgOFExMzIgMCAyMzggOFY1MlExMzIgNDQgMjYgNTJaIiBmaWxsPSIjRTgzMTdGIiBzdHJva2U9IiMyQjE1NTMiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMzIgMzcpIHNjYWxlKDAuMDI3KSB0cmFuc2xhdGUoLTM2MTYuNSAwKSIgZmlsbD0iI2ZmZiI+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAwKSIgZD0iTTMwIDEyMlE0NiAtMjcyIDQ4IC0yOTRRNTEgLTMxNSA4NiAtMzM1UTEyMCAtMzU1IDE4MyAtMzU1UTI3MCAtMzU1IDI3NCAtMzA4TDMwMSAxMjFRMzAyIDEzMiAyNDQgMTM4UTE4NiAxNDUgMTA4IDE0NVEzMCAxNDUgMzAgMTIyWk0yODYgLTQ5OVEyODYgLTQwOSAxNjQgLTQwOVE0MiAtNDA5IDQyIC00OTlRNDIgLTU1MCA3NCAtNTcwUTEwNyAtNTg5IDE2NiAtNTg5UTIyNCAtNTg5IDI1NSAtNTcyUTI4NiAtNTU0IDI4NiAtNDk5WiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMzMiAwKSIgZD0iTTQwIC0yOVYtNjYzUTQwIC02ODkgNjYgLTcwMFE5MiAtNzExIDE2NCAtNzExSDUzNVE1NTYgLTcxMSA1NTYgLTYzNlE1NTYgLTU2MCA1NDYgLTUyMFE1MzcgLTQ4MSA1MjIgLTQ4MUwzMTkgLTQ5MVYtNDIzUTQ1MiAtNDI5IDQ5NyAtNDI5UTUxMiAtNDI5IDUxOCAtNDEzUTUyMyAtMzk3IDUyMyAtMzUyUTUyMyAtMzA2IDUxMyAtMjY0UTUwMyAtMjIzIDQ4NSAtMjIzTDMxOSAtMjI5Vi0yOVEzMTkgLTE0IDI1NCAtN1ExOTAgMCAxMzIgMFE3NCAwIDU3IC03UTQwIC0xNCA0MCAtMjlaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTE4IDApIiBkPSJNMjk4IC0yMjZRMjk4IC0xNjEgMzYwIC0xNjFRMzk2IC0xNjEgNDU0IC0xODZRNTEyIC0yMTAgNTE1IC0yMTBRNTM0IC0yMTAgNTY1IC0xNTNRNTk2IC05NiA1OTYgLTY5UTU5NiAtMzAgNTE2IC0xMFE0MzYgMTAgMzYwIDEwUTI4MyAxMCAyMzIgLTJRMTgwIC0xNCAxNDggLTMyUTExNSAtNTEgOTAgLTc4UTY2IC0xMDUgNTQgLTEzMFE0MiAtMTU0IDM1IC0xODRRMjUgLTIyOCAyNSAtMjc1UTI1IC00NTcgMTIwIC01MjZRMTY3IC01NjEgMjI1IC01NzVRMjgzIC01ODkgMzYyIC01ODlRNjE1IC01ODkgNjE1IC00MTNRNjE1IC0yMjYgMzMxIC0yMjZaTTI5NiAtMzcyVi0zMDZRMzI1IC0zMDYgMzQ0IC0zMjlRMzYyIC0zNTIgMzYyIC0zODVRMzYyIC00NDUgMzMxIC00NDVRMjk2IC00NDUgMjk2IC0zNzJaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTU1OCAwKSIgZD0iTTMwNSAtNzM0Vi0yNFEzMDUgLTEzIDI0OCAtNlExOTEgMCAxMzAgMFE3MCAwIDUyIC02UTM1IC0xMSAzNSAtMjRWLTcxNlEzNSAtNzM4IDkyIC03NTlRMTQ4IC03ODAgMjEzIC03ODBRMzA1IC03ODAgMzA1IC03MzRaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTg5OCAwKSIgZD0iTTMxMCAtNTE3Vi0yNFEzMTAgLTEzIDI1MiAtNlExOTUgMCAxMzQgMFE3NCAwIDU2IC02UTM5IC0xMSAzOSAtMjRWLTQ5OVEzOSAtNTIxIDk2IC01NDJRMTUyIC01NjQgMjE5IC01NjRRMzEwIC01NjQgMzEwIC01MTdaTTE3NCAtNzgwUTI0MCAtNzgwIDI3OCAtNzYwUTMxNSAtNzQxIDMxNSAtNjkwUTMxNSAtNjAwIDE3NSAtNjAwUTM1IC02MDAgMzUgLTY5MFEzNSAtNzgwIDE3NCAtNzgwWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIyNDggMCkiIGQ9Ik01MzEgLTQyOFE1MzEgLTQxNCA0OTAgLTM1NFE0NDggLTI5MyAzNjUgLTE4N0g1MjZRNTUxIC0xODcgNTUxIC0xMTdRNTUxIC03MSA1MzggLTM2UTUyNSAwIDUwNiAwSDc1UTQ4IDAgMzYgLTQ4UTI1IC05NSAyNSAtMTUwUTI1IC0xNjIgNzIgLTIyMlExMTggLTI4MyAyMTEgLTM5M0g1OFEzMyAtMzkzIDMzIC00NjNRMzMgLTUwOSA0NiAtNTQ0UTU4IC01ODAgNzggLTU4MEg0ODNRNTMxIC01ODAgNTMxIC00MjhaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzA0OSAwKSIgZD0iTTE2NCAtMTdRMTQwIC0yOCAxMTIgLTUwUTg1IC03MiA2NyAtMTAyUTI1IC0xNzQgMjUgLTI5MFEyNSAtMzYyIDQ4IC00MThRNzEgLTQ3NSAxMDQgLTUwNlExMzcgLTUzNyAxODAgLTU1N1EyNDkgLTU4OSAzMTggLTU4OVE0MzQgLTU4OSA0ODAgLTU3MVE1MjUgLTU1MyA1MjUgLTUxMFE1MjUgLTQ2NyA1MTAgLTQxOFE0OTQgLTM3MCA0NjkgLTM3MFE0NjEgLTM3MCA0MjAgLTM4N1EzODAgLTQwNCAzNTAgLTQwNFEzMjEgLTQwNCAzMDYgLTM4MFEyOTAgLTM1NyAyOTAgLTI5MFEyOTAgLTIyMiAzMDQgLTE5OFEzMTggLTE3MyAzNDggLTE3M1EzNzcgLTE3MyA0MjEgLTE5M1E0NjUgLTIxMyA0NzAgLTIxM1E0ODkgLTIxMyA1MDYgLTE2OFE1MjQgLTEyMyA1MjQgLTg4UTUyNCAtMzQgNDY4IC0xMlE0MTIgOSAzMTYgOVEyMjEgOSAxNjQgLTE3WiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM1OTkgMCkiIGQ9Ik0yMzYgOVExMjQgOSA4MCAtNDlRMzUgLTEwNyAzNSAtMjUxVi01MjNRMzUgLTU0MyA5NCAtNTYyUTE1MyAtNTgwIDIxOCAtNTgwUTMwNSAtNTgwIDMwNSAtNTM1Vi0yODFRMzA1IC0yMDUgMzExIC0xNzBRMzE3IC0xMzYgMzQxIC0xMzZRMzczIC0xMzYgMzczIC0xNjNWLTUyM1EzNzMgLTU0NCA0MzUgLTU2MlE0OTcgLTU4MCA1NzAgLTU4MFE2NDMgLTU4MCA2NDMgLTU0MVYtMjZRNjQzIC0xMiA1ODAgLTZRNTE3IDAgNDU2IDBRMzk1IDAgMzk0IC0xNkwzODQgLTgxSDM3NlEzNjcgLTQ1IDM0MCAtMjJRMzI2IC0xMCAyOTggMFEyNzEgOSAyMzYgOVoiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0Mjc3IDApIiBkPSJNOTQ2IC0zMzBWLTI0UTk0NiAtMTMgODkwIC02UTgzMyAwIDc3MiAwUTcxMiAwIDY5NCAtNlE2NzYgLTExIDY3NiAtMjRWLTMwMVE2NzYgLTQ0NCA2NDcgLTQ0NFE2NDAgLTQ0NCA2MzMgLTQzOFE2MjYgLTQzMiA2MjYgLTQxN1YtMjRRNjI2IC0xMyA1NzAgLTZRNTEzIDAgNDUyIDBRMzkxIDAgMzc0IC02UTM1NiAtMTEgMzU2IC0yNFYtMzAxUTM1NiAtNDEyIDM0MiAtNDM0UTMzNSAtNDQ0IDMyNCAtNDQ0UTMwNSAtNDQ0IDMwNSAtNDE3Vi0yNFEzMDUgLTEzIDI0OCAtNlExOTEgMCAxMzAgMFE3MCAwIDUyIC02UTM1IC0xMSAzNSAtMjRWLTUxN1EzNSAtNTM4IDkyIC01NTlRMTUwIC01ODAgMjE0IC01ODBRMjc4IC01ODAgMjg2IC01NDNMMjk1IC00OTlIMzAyUTMzMSAtNTU2IDM5OCAtNTgwUTQyNiAtNTg5IDQ3MCAtNTg5UTU1OCAtNTg5IDU5OCAtNDk5UTYxMSAtNTI5IDY2MyAtNTU5UTcxNSAtNTg5IDc3OCAtNTg5UTg3NyAtNTg5IDkxMiAtNTI4UTk0NiAtNDY2IDk0NiAtMzMwWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUyNTggMCkiIGQ9Ik0zNSAxMjFWLTUxNVEzNSAtNTM2IDkxIC01NThRMTQ3IC01ODAgMjEyIC01ODBRMjQyIC01ODAgMjU5IC01NzNRMjc2IC01NjYgMjgwIC01NTlRMjg0IC01NTIgMjk1IC00OTlIMzAzUTMwNSAtNTA4IDMyMSAtNTI3UTMzNyAtNTQ2IDM1NCAtNTU4UTM3MCAtNTcwIDQwMSAtNTgwUTQzMiAtNTg5IDQ3NCAtNTg5UTUxNSAtNTg5IDU0OSAtNTcwUTU4MyAtNTUyIDYwMCAtNTI4UTYxNiAtNTAzIDYyNiAtNDY2UTYzNSAtNDI4IDYzNiAtNDA2UTYzOCAtMzgzIDYzOCAtMzQwUTYzOCAtMjk4IDYzNSAtMjU2UTYzMiAtMjE1IDYyNCAtMTcyUTYxNiAtMTI5IDYwMSAtOThRNTg2IC02NyA1NjMgLTQyUTUxNyA4IDQyOCA4UTM5NiA4IDM3MiAtMlEzNDcgLTExIDMzNSAtMjRRMzEwIC01MSAzMDYgLTcyTDMwNSAtODJIMjk3TDMxMSA4VjEyMVEzMTEgMTMyIDI1NCAxMzhRMTk2IDE0NSAxMzYgMTQ1UTc1IDE0NSA1NSAxNDBRMzUgMTM0IDM1IDEyMVpNMzA1IC00MjZWLTE2NFEzMDUgLTEzOCAzMzIgLTEzOFEzNjcgLTEzOCAzNjcgLTI5M1EzNjcgLTM3OCAzNTggLTQxMlEzNDkgLTQ0NiAzMzEgLTQ0NlEzMTMgLTQ0NiAzMDUgLTQyNloiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1OTIxIDApIiBkPSJNMzA1IC03MzRWLTI0UTMwNSAtMTMgMjQ4IC02UTE5MSAwIDEzMCAwUTcwIDAgNTIgLTZRMzUgLTExIDM1IC0yNFYtNzE2UTM1IC03MzggOTIgLTc1OVExNDggLTc4MCAyMTMgLTc4MFEzMDUgLTc4MCAzMDUgLTczNFoiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2MjYxIDApIiBkPSJNMjk4IC0yMjZRMjk4IC0xNjEgMzYwIC0xNjFRMzk2IC0xNjEgNDU0IC0xODZRNTEyIC0yMTAgNTE1IC0yMTBRNTM0IC0yMTAgNTY1IC0xNTNRNTk2IC05NiA1OTYgLTY5UTU5NiAtMzAgNTE2IC0xMFE0MzYgMTAgMzYwIDEwUTI4MyAxMCAyMzIgLTJRMTgwIC0xNCAxNDggLTMyUTExNSAtNTEgOTAgLTc4UTY2IC0xMDUgNTQgLTEzMFE0MiAtMTU0IDM1IC0xODRRMjUgLTIyOCAyNSAtMjc1UTI1IC00NTcgMTIwIC01MjZRMTY3IC01NjEgMjI1IC01NzVRMjgzIC01ODkgMzYyIC01ODlRNjE1IC01ODkgNjE1IC00MTNRNjE1IC0yMjYgMzMxIC0yMjZaTTI5NiAtMzcyVi0zMDZRMzI1IC0zMDYgMzQ0IC0zMjlRMzYyIC0zNTIgMzYyIC0zODVRMzYyIC00NDUgMzMxIC00NDVRMjk2IC00NDUgMjk2IC0zNzJaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjkwMSAwKSIgZD0iTTMwMiAtNzAxUTMwMiAtNjcyIDI4NCAtMjE5UTI4MyAtMTk0IDI0OCAtMTc0UTIxMyAtMTU0IDE0OSAtMTU0UTYyIC0xNTQgNTggLTIwMUwzMSAtNzAwUTMwIC03MTEgODggLTcxOFExNDYgLTcyNCAyMjQgLTcyNFEzMDIgLTcyNCAzMDIgLTcwMVpNNDcgLTlRNDcgLTk5IDE2OSAtOTlRMjkxIC05OSAyOTEgLTlRMjkxIDQyIDI1OCA2MlEyMjYgODEgMTY4IDgxUTEwOSA4MSA3OCA2NFE0NyA0NiA0NyAtOVoiLz48L2c+PC9nPjx1c2UgaHJlZj0iI2xldHJhMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIwNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx1c2UgaHJlZj0iI2xldHJhMSIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIwNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx1c2UgaHJlZj0iI2xldHJhMiIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIwNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx1c2UgaHJlZj0iI2xldHJhMyIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIwNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx1c2UgaHJlZj0iI2xldHJhNCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIwNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx1c2UgaHJlZj0iI2xldHJhMCIgZmlsbD0iIzJCMTU1MyIgc3Ryb2tlPSIjMkIxNTUzIiBzdHJva2Utd2lkdGg9IjExNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx1c2UgaHJlZj0iI2xldHJhMSIgZmlsbD0iIzJCMTU1MyIgc3Ryb2tlPSIjMkIxNTUzIiBzdHJva2Utd2lkdGg9IjExNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx1c2UgaHJlZj0iI2xldHJhMiIgZmlsbD0iIzJCMTU1MyIgc3Ryb2tlPSIjMkIxNTUzIiBzdHJva2Utd2lkdGg9IjExNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx1c2UgaHJlZj0iI2xldHJhMyIgZmlsbD0iIzJCMTU1MyIgc3Ryb2tlPSIjMkIxNTUzIiBzdHJva2Utd2lkdGg9IjExNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx1c2UgaHJlZj0iI2xldHJhNCIgZmlsbD0iIzJCMTU1MyIgc3Ryb2tlPSIjMkIxNTUzIiBzdHJva2Utd2lkdGg9IjExNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx1c2UgaHJlZj0iI2xldHJhMCIgZmlsbD0iI0ZGNEI5QiIvPjx1c2UgaHJlZj0iI2xldHJhMSIgZmlsbD0iI0ZGOUNDNCIvPjx1c2UgaHJlZj0iI2xldHJhMiIgZmlsbD0iI0MzQTZGRiIvPjx1c2UgaHJlZj0iI2xldHJhMyIgZmlsbD0iI0ZGNkZBRSIvPjx1c2UgaHJlZj0iI2xldHJhNCIgZmlsbD0iI0EwNzJGMCIvPjwvc3ZnPgo=" alt="" width="369" height="174" draggable="false"></h1><p>Pide un deseo y mantén el&nbsp;dedo en la tarta para soplar.</p></div>
 <div id="marcador"></div>
@@ -4735,7 +4740,7 @@ const { BOLA, BOLA_SOMBRA, ATRAPADO, MAREO, TRONCO, ROCA, VALLA, TRINEO, BANDERA
 /* ---------- Dibujos del 2048 ----------
    Fichas de Navidad y de nieve, de lo más humilde a lo más grande. Aquí no sale nada de esquiar: desde la tarta, el juego se abre antes de
    que se sepa cuál es el regalo. La excepción es la mascota con gafas, que en el viaje ya las lleva puestas. glifos: 0123456789 */
-const { FICHA, MARCO, LUCES, BOMBILLA, CASILLA, MASCOTA, ABETO, REGALOS, ICONO_2048 } = (() => {
+const { FICHA, MARCO, LUCES, BOMBILLA, CASILLA, MASCOTA, ABETO, REGALOS, ICONO_2048, VOLADOR, ALA } = (() => {
   const G = 4, // la tinta de los dibujos de las fichas
     ROJO = '#F0405F',
     GRANA = '#C92B4B',
@@ -5284,7 +5289,24 @@ const { FICHA, MARCO, LUCES, BOMBILLA, CASILLA, MASCOTA, ABETO, REGALOS, ICONO_2
       at(-40, -26, 0.8, FICHA(2048))
     );
   };
-  return { FICHA, MARCO, LUCES, BOMBILLA, CASILLA, MASCOTA, ABETO, REGALOS, ICONO_2048 };
+  /* ---------- El que vuela (098): (0, 0) es el centro del cuerpo. Las alas van sueltas y giran en su nacimiento ---------- */
+  const PANZA = 'M-52-2C-52-28-28-38-2-38 26-38 46-26 46 0 46 26 24 38-4 38-32 38-52 24-52-2Z';
+  const VOLADOR = gafas =>
+    gr(-42, 2, -8, COLA(), 0.8) +
+    varios([[-20, 34, 24], [10, 37, 14]], ([x, y, a]) => gr(x, y, a, TC('M-8-6H8V8Q8 17-1 17H-13Q-17 17-16 11-14 6-8 5Z', '#fff', KE))) +
+    T(PANZA, '#8E5BE0') +
+    T('M-52-2C-52-28-28-38-2-38-30-24-32 16-4 38-32 38-52 24-52-2Z', '#7547CC') +
+    `<clipPath id="panza"><path d="${PANZA}"/></clipPath><g clip-path="url(#panza)">${L('M-22-44Q-6 0-22 44', '#fff', 9)}</g>` +
+    L(PANZA, INK, KE) +
+    gr(24, -20, 2, testa(0.68, gafas ? `<g transform="translate(-50 -122)">${GAFAS}</g>` : '')) +
+    gr(5, -22, 0, PUNTA(), 0.8) +
+    gr(25, -22, 0, VUELTA(), 0.86);
+  const ALA = (c = '#fff', o = '#DDD2F7') =>
+    T('M0 4C-10-10-14-40-46-58-58-62-64-52-56-44-68-44-70-32-60-28-68-24-66-12-54-12-52 0-34 12-14 12-4 12 2 10 0 4Z', c) +
+    T('M0 4C-14 0-34-2-54-12-52 0-34 12-14 12-4 12 2 10 0 4Z', o) +
+    L('M0 4C-10-10-14-40-46-58-58-62-64-52-56-44-68-44-70-32-60-28-68-24-66-12-54-12-52 0-34 12-14 12-4 12 2 10 0 4Z', INK, KE) +
+    L('M-54-43Q-44-39-36-30M-58-27Q-46-25-36-18', INK, 3.4);
+  return { FICHA, MARCO, LUCES, BOMBILLA, CASILLA, MASCOTA, ABETO, REGALOS, ICONO_2048, VOLADOR, ALA };
 })();
 /* ---------- Pintar una vez y luego solo mover ----------
    La regla de toda la web: cada dibujo se pinta una sola vez, antes de que haga falta, y a partir de ahí el móvil solo lo mueve
@@ -7006,7 +7028,7 @@ const ruleta = (() => {
     enciende();
     const q = M.S[M.sitio];
     vibra([20, 50, 30]);
-    say({ esqui: '¡Toca esquiar!', 2048: '¡Toca el 2048!', piano: '¡Toca el piano!' }[id] || `¡Toca ${toca.nombre}!`, '');
+    say({ esqui: '¡Toca esquiar!', 2048: '¡Toca el 2048!', piano: '¡Toca el piano!', vuela: '¡Toca volar!' }[id] || `¡Toca ${toca.nombre}!`, '');
     if (!calm) {
       anima(
         M.sellos[JUEGOS.indexOf(toca)].firstChild,
@@ -7086,7 +7108,7 @@ const bajada = (() => {
       return (H[(i + 1) & MASC] - H[i & MASC]) / D - llano;
     };
   /* Lo que se avanza por segundo en cada sitio: va a más, cada vez más despacio */
-  const marcha = x => 620 - 190 * Math.exp((INICIO - x) / 30000);
+  const marcha = x => 720 - 290 * Math.exp((INICIO - x) / 17000);
   const tramo = (largo, fin) => {
     const n = Math.round(largo / D),
       p = inclina;
@@ -7847,7 +7869,7 @@ const bajada = (() => {
   const siembra = hasta => {
     while (proxima < hasta) {
       const v = marcha(proxima),
-        dif = 1 - Math.exp((INICIO - proxima) / 26000);
+        dif = 1 - Math.exp((INICIO - proxima) / 11000);
       let q = grupos < GUION.length ? GUION[grupos] : sortea((proxima - INICIO) / METRO),
         X = proxima,
         fin = X;
@@ -7861,7 +7883,7 @@ const bajada = (() => {
       for (let i = 0; ; i++) {
         ulti = a;
         fin = planta(q, X);
-        if (holgura(a, ulti, proxima - v * 0.55) > lerp(0.34, 0.2, dif)) break;
+        if (holgura(a, ulti, proxima - v * 0.55) > lerp(0.34, 0.27, dif)) break;
         X += 60; // ahí la cuesta no ayuda: un poco más allá
         if (i > 4) q = 'M';
         if (i > 9) break;
@@ -7870,7 +7892,7 @@ const bajada = (() => {
       /* el trineo baja: hay que dejarle sitio hasta que se le alcance */
       proxima =
         fin +
-        v * (lerp(1.95, 1.22, dif) + Math.random() * 0.5 + (q === 'F' ? 0.35 : q === 'S' ? 1.45 : 0) + (grupos === 1 ? 1.1 : 0)); // el primero echa a rodar: que se le vea
+        v * (lerp(1.95, 1.1, dif) + Math.random() * 0.5 + (q === 'F' ? 0.35 : q === 'S' ? 1.45 : 0) + (grupos === 1 ? 1.1 : 0)); // el primero echa a rodar: que se le vea
     }
   };
 
@@ -7878,11 +7900,11 @@ const bajada = (() => {
      hueco: lo que le falta para tocarle las colas de los esquís */
   const COLAS = 70,
     CERCA = 84, // ahí se queda después de un choque
-    peligro = x => 205 + (x - INICIO) / 450, // y si choca otra vez con ella más cerca de esto, se lo traga
+    peligro = x => 205 + (x - INICIO) / 90, // y si choca otra vez con ella más cerca de esto, se lo traga
     LEJOS = 640,
-    /* lo que se escapa por segundo yendo limpio: cada vez menos, y desde el minuto y pico es ella la que gana terreno */
-    escapa = x => 32 - (x - INICIO) / 1700,
-    respiro = x => 1 - suave(20000, 90000, x - INICIO), // lo que la deja atrás el vuelo de una rampa, que también va a menos
+    /* lo que se escapa por segundo yendo limpio: cada vez menos, y desde los 20 segundos es ella la que gana terreno */
+    escapa = x => 32 - (x - INICIO) / 300,
+    respiro = x => 1 - suave(8000, 36000, x - INICIO), // lo que la deja atrás el vuelo de una rampa, que también va a menos
     gorda = x => 122 + 92 * (1 - Math.exp((INICIO - x) / 26000)), // su radio
     ROCE = [0.9, 2.6, 4.5, 0.9], // lo que frena el aire y lo que pesa cada cosa que salta: copo, nubecilla, estrella y trasto
     CAIDA = [640, 120, 0, 1300];
@@ -10100,9 +10122,47 @@ const dosmil = (() => {
     },
   };
 })();
+/* ---------- El final del piano y del vuelo ----------
+ Sube la nieve, lo tapa todo y asoma el unicornio, en lo que deja libre la hoja de los puntos. e: de 0 a 1 */
+const nevadaFinal = (g, { W, H, delado }, e, u) => {
+  const cima = H * (delado ? 0.72 : Math.min(0.345, Math.max(H - 400, H * 0.33) / H)),
+    sube = suave(0, 0.62, e),
+    asoma = suave(0.55, 1, e),
+    y = lerp(H + 40, cima, sube),
+    s = tope((cima - 62) / 215, 0.4, 1.4),
+    x = delado ? W * 0.22 : W / 2;
+  g.globalAlpha = sube;
+  const cielo = g.createLinearGradient(0, 0, 0, H);
+  cielo.addColorStop(0, '#4bb2f2');
+  cielo.addColorStop(0.5, '#8fd7fa');
+  g.fillStyle = cielo;
+  g.fillRect(0, 0, W, H);
+  g.globalAlpha = 1;
+  if (u && u.width && asoma > 0) {
+    g.save();
+    g.beginPath();
+    g.rect(0, 0, W, y + 10 * s);
+    g.clip();
+    g.drawImage(u, x - 120 * s, y - 220 * s + (1 - asoma) * 235 * s + 8 * s, 240 * s, 230 * s);
+    g.restore();
+  }
+  const loma = (dy, color) => {
+    const r = Math.max(70, W / 5);
+    g.fillStyle = color;
+    g.beginPath();
+    g.moveTo(-5, H + 5);
+    g.lineTo(-5, y + dy);
+    for (let xx = -5, k = 0; xx < W; xx += r, k++) g.quadraticCurveTo(xx + r / 2, y + dy + (k % 2 ? 11 : -9), xx + r, y + dy);
+    g.lineTo(W + 5, H + 5);
+    g.fill();
+  };
+  loma(4, '#fff');
+  loma(H * 0.12, '#E9EFFD');
+};
+
 /* ---------- El piano ----------
    Caen teclas por cuatro calles y se tocan antes de que se vayan por abajo. Cada una es la nota siguiente de una melodía, y no suena nada más
-   que lo que se toca. Al primer fallo, la cinta se para y espera; si se vuelve a fallar enseguida, se acaba. Todo va en un lienzo, con las
+   que lo que se toca. Al primer fallo, la cinta se para y espera; al segundo, se acaba. Todo va en un lienzo, con las
    teclas ya pintadas: a cada cuadro solo se copian. Las melodías son populares o sin derechos. */
 const piano = (() => {
   const raiz = $('piano'),
@@ -10127,7 +10187,6 @@ const piano = (() => {
     ],
     VALE = 10, // puntos por tecla
     PREMIO = 100, // y por melodía entera
-    PERDON = 25, // teclas seguidas para que se olvide un fallo
     TECLA = [-6, -16, 112, 172];
 
   /* ---------- Dibujos ---------- */
@@ -10243,7 +10302,8 @@ const piano = (() => {
   };
 
   /* ---------- La cinta ---------- */
-  const ritmo = n => 2.9 + 3 * (1 - Math.exp(-n / 150)) + n * 0.004, // filas por segundo
+  /* filas por segundo, según los segundos que se llevan tocando: a los 20 ya cuesta, a los 40 cuesta mucho y al minuto no llega casi nadie */
+  const ritmo = t => 2.9 + 0.12 * t + Math.max(0, t - 30) * 0.03,
     yDe = r => P.m.H - (r - J.s) * P.m.h; // el borde de abajo de una tecla
   const llena = () => {
     while (J.fila < J.s + 9) {
@@ -10277,9 +10337,8 @@ const piano = (() => {
     /* t: la que toca ahora. El primer fallo se perdona */
     suena(46, true);
     vibra([30, 40, 30]);
-    if (J.bien < PERDON && J.fallos) return acaba(true, t);
+    if (J.fallos) return acaba(true, t);
     J.fallos++;
-    J.bien = 0;
     J.roja = { t, hasta: performance.now() + 600 };
     J.vuelve = Math.min(J.s, t.r - 1.2); // la tecla vuelve a la vista y espera
     espera(t);
@@ -10306,7 +10365,6 @@ const piano = (() => {
       return q && falla(q);
     }
     t.dada = performance.now();
-    J.bien++;
     J.n++;
     J.puntos += VALE;
     suena(t.nota);
@@ -10415,47 +10473,8 @@ const piano = (() => {
       copo(p.x, p.y, p.r, p.c);
     }
     g.globalAlpha = 1;
-    if (J.sube >= 0) corona(J.sube);
+    if (J.sube >= 0) nevadaFinal(g, P.m, J.sube, P.c.uni);
   };
-  /* El final: sube la nieve, se va la cinta y asoma él, en lo que deja libre la hoja de los puntos */
-  const corona = e => {
-    const { W, H, delado } = P.m,
-      cima = H * (delado ? 0.72 : Math.min(0.345, Math.max(H - 400, H * 0.33) / H)),
-      sube = suave(0, 0.62, e),
-      asoma = suave(0.55, 1, e),
-      y = lerp(H + 40, cima, sube),
-      s = tope((cima - 62) / 215, 0.4, 1.4),
-      x = delado ? W * 0.22 : W / 2;
-    g.globalAlpha = sube;
-    const cielo = g.createLinearGradient(0, 0, 0, H);
-    cielo.addColorStop(0, '#4bb2f2');
-    cielo.addColorStop(0.5, '#8fd7fa');
-    g.fillStyle = cielo;
-    g.fillRect(0, 0, W, H);
-    g.globalAlpha = 1;
-    const u = P.c.uni;
-    if (u && u.width && asoma > 0) {
-      g.save();
-      g.beginPath();
-      g.rect(0, 0, W, y + 10 * s);
-      g.clip();
-      g.drawImage(u, x - 120 * s, y - 220 * s + (1 - asoma) * 235 * s + 8 * s, 240 * s, 230 * s);
-      g.restore();
-    }
-    const loma = (dy, color) => {
-      const r = Math.max(70, W / 5);
-      g.fillStyle = color;
-      g.beginPath();
-      g.moveTo(-5, H + 5);
-      g.lineTo(-5, y + dy);
-      for (let xx = -5, k = 0; xx < W; xx += r, k++) g.quadraticCurveTo(xx + r / 2, y + dy + (k % 2 ? 11 : -9), xx + r, y + dy);
-      g.lineTo(W + 5, H + 5);
-      g.fill();
-    };
-    loma(4, '#fff');
-    loma(H * 0.12, '#E9EFFD');
-  };
-
   const paso = ahora => {
     const dt = Math.min(0.05, Math.max(0, (ahora - J.antes) / 1000));
     J.antes = ahora;
@@ -10466,7 +10485,8 @@ const piano = (() => {
     } else if (J.quieta) {
       if (J.vuelve != null) J.s += (J.vuelve - J.s) * Math.min(1, dt * 11);
     } else {
-      J.s += ritmo(J.n) * dt;
+      J.t += dt;
+      J.s += ritmo(J.t) * dt;
       const t = pendiente();
       if (t && t.r + 0.86 < J.s) falla(t);
     }
@@ -10573,7 +10593,7 @@ const piano = (() => {
               lz = lienzo(1, 1, raiz);
               g = lz.getContext('2d');
             }
-            J = { ok, s: 0, fila: 1.55, v: [], p: [], calle: 3, cancion: 0, i: 0, n: 0, puntos: 0, bien: 0, fallos: 0, tono: 0, sube: -1, leido: 0, antes: performance.now(), quieta: null };
+            J = { ok, s: 0, fila: 1.55, v: [], p: [], calle: 3, cancion: 0, i: 0, n: 0, puntos: 0, t: 0, fallos: 0, tono: 0, sube: -1, leido: 0, antes: performance.now(), quieta: null };
             J.quieta = {}; // las primeras nacen sin verse si caen detrás del texto
             llena();
             espera(J.v[0]);
@@ -10612,6 +10632,455 @@ const piano = (() => {
       /* hasta que estén a la medida nueva valen las de antes, estiradas */
       const p = P;
       p.c = { ...vieja.c, ...p.c };
+      await lista;
+      if (yo === turno && J && J.hecho && P === p) dibuja(performance.now());
+    },
+  };
+})();
+/* ---------- El unicornio volador ----------
+   Se toca y aletea; si no, cae. Hay que pasar entre los pinos y los carámbanos. Al primer choque se queda en el aire esperando otro toque; al
+   segundo, se acaba. Todo en un lienzo, con los dibujos ya pintados. La pantalla mide siempre 800 unidades de alto. */
+const vuela = (() => {
+  const raiz = $('vuela'),
+    ALTO = 800,
+    SUELO_V = 742, // la nieve de abajo
+    CAE = 1750, // gravedad
+    BRINCA = -540, // y lo que sube a cada toque
+    TALLA_V = 0.8,
+    VALE = 10, // puntos por hueco
+    CADA = 10, // cada tantos huecos, premio, y otra hora del día
+    PREMIO = 100,
+    PINO = [-80, -8, 160, 640],
+    HIELO = [-70, -632, 140, 640],
+    CIELO = [
+      ['#4BB2F2', '#DFF4FC'],
+      ['#FF9CC4', '#FFE9CF'],
+      ['#A78BF2', '#E3D6FF'],
+      ['#7A8CF0', '#FFD9E4'],
+    ];
+
+  /* ---------- Dibujos: la punta en (0, 0) y el resto hacia fuera, hasta donde haga falta ---------- */
+  const pinoAlto = () => {
+    let d = '',
+      n = '';
+    for (let i = 7; i >= 0; i--) {
+      const y = i * 74,
+        w = 34 + Math.min(i, 3) * 11,
+        b = y + 104;
+      d += TC(`M0 ${y}C6 ${y} ${w * 0.6} ${y + 62} ${w} ${b - 10}Q${w + 3} ${b} ${w - 9} ${b}H${9 - w}Q${-w - 3} ${b} ${-w} ${b - 10}C${-w * 0.6} ${y + 62}-6 ${y} 0 ${y}Z`, i % 2 ? '#3E8E86' : '#35A88F', K);
+      n = '';
+      d += T(`M0 ${y + 3}C5 ${y + 3} ${w * 0.4} ${y + 36} ${w * 0.62} ${y + 57}Q${w * 0.36} ${y + 66} ${w * 0.22} ${y + 54} 0 ${y + 76}${-w * 0.22} ${y + 54}-${(w * 0.36).toFixed(1)} ${y + 66} ${-w * 0.62} ${y + 57}C${-w * 0.4} ${y + 36}-5 ${y + 3} 0 ${y + 3}Z`, '#fff');
+    }
+    return d + n;
+  };
+  const hielo = () => {
+    const f = 'M0 0C-7-4-14-60-24-120-36-190-50-250-52-330V-640H52V-330C50-250 36-190 24-120 14-60 7-4 0 0Z';
+    return (
+      T(f, '#BFE6FF') +
+      T('M0 0C7-4 14-60 24-120 36-190 50-250 52-330V-640H20V-330C20-230 10-110 0 0Z', '#8CCBF5') +
+      L('M-32-330V-600M-30-296Q-26-230-16-170', '#fff', 9) +
+      L(f, INK, K)
+    );
+  };
+  const ICONO = () =>
+    `<g transform="translate(-2 14) scale(.62)">${`<g transform="translate(-6 -8) rotate(26)">${ALA('#DDD2F7', '#C3B2EE')}</g>`}${VOLADOR()}<g transform="translate(-8 0) rotate(-12)">${ALA()}</g></g>` +
+    L('M-54-12H-42M-56 4H-46', '#fff', 5);
+
+  let P = null, // lo pintado: { m, c, gafas, orden }
+    J = null, // la partida
+    turno = 0,
+    pide = 0,
+    lz = null,
+    g = null,
+    ultimaRaf = 0;
+  const medidas = () => {
+    const { W, H } = vista,
+      u = H / ALTO,
+      z = Math.min(devicePixelRatio || 1, 2);
+    return { W, H, u, z, L: W / u, x: Math.min((W / u) * 0.3, 280), delado: W > H * 1.15, v: W + 'x' + H };
+  };
+  const sueltaP = p => p && Object.values(p.c).forEach(c => (p === P || !P || !Object.values(P.c).includes(c)) && (c.width = c.height = 0));
+  const alista = (orden = 8, gafas = orden >= 1) => {
+    const m = medidas();
+    if (P && P.m.v === m.v && P.gafas === gafas) return P.lista;
+    const vieja = P,
+      p = (P = { m, gafas, orden, c: {} }),
+      k = m.u * m.z,
+      yo = ++pide,
+      pon = (n, d, [x, y, w, h], q) =>
+        taller.pon(async () => {
+          if (yo !== pide) return;
+          const l = lienzo(w * q, h * q),
+            i = await trae(uri(d, [x, y, w, h], q));
+          l.getContext('2d').drawImage(i, 0, 0, l.width, l.height);
+          if (yo !== pide) return void (l.width = l.height = 0);
+          const antes = p.c[n];
+          p.c[n] = l;
+          if (antes) antes.width = antes.height = 0;
+        }, orden);
+    p.lista = Promise.all([
+      pon('el', VOLADOR(gafas), [-130, -130, 240, 200], k * TALLA_V * 1.2),
+      pon('ala', ALA(), [-76, -70, 84, 90], k * TALLA_V * 1.2),
+      pon('ala2', ALA('#DDD2F7', '#C3B2EE'), [-76, -70, 84, 90], k * TALLA_V * 1.2),
+      pon('pino', pinoAlto(), PINO, k),
+      pon('hielo', hielo(), HIELO, k),
+      pon('monte', T('M0 260 92 74Q110 40 130 70L176 140 232 44Q250 14 270 46L400 260Z', '#A9A4EE') + T('M92 74Q110 40 130 70L150 100 128 118 110 98 88 120 70 118ZM232 44Q250 14 270 46L304 102 278 92 256 116 234 92 204 92Z', '#fff'), [0, 0, 400, 260], k),
+      pon('nube', nube(100, 60, 1), [0, 0, 200, 110], k),
+      pon('uni', MASCOTA('fiesta', gafas), [-120, -220, 240, 230], 1.5 * m.z),
+    ]).then(() => {
+      if (vieja && vieja !== P) sueltaP(vieja);
+    });
+    return p.lista;
+  };
+
+  /* ---------- El camino ---------- */
+  /* t: los segundos que se llevan volando. A los 20 ya cuesta, a los 40 cuesta mucho y al minuto no llega casi nadie */
+  const dif = t => tope(t / 40), // de 0 a 1
+    va = t => 190 + 4.1 * t, // unidades por segundo
+    hueco = t => Math.max(138, 285 - 3.7 * t + (t > 30 ? (t - 30) * 1.2 : 0)),
+    entre = (a, b) => a + Math.random() * (b - a);
+  const llena = () => {
+    while (J.sig < J.s + P.m.L + 700) {
+      const n = J.hechos++,
+        t = J.t + (J.sig - J.s) / va(J.t),
+        h = hueco(t),
+        y = n ? tope(J.y0 + entre(-1, 1) * (120 + 90 * dif(t)), 130 + h / 2, 660 - h / 2) : 400;
+      J.v.push({ x: J.sig, y, h });
+      J.y0 = y;
+      J.sig += 330 + entre(0, 50);
+    }
+  };
+  /* Medio ancho de lo que hay a d de la punta: el pino y el carámbano se tocan un pelín por dentro de su dibujo, a favor de quien juega */
+  const grosorPino = d => (d < 0 ? -1e3 : Math.min(8 + d * 0.3, 48)),
+    grosorHielo = d => (d < 0 ? -1e3 : Math.min(4 + d * 0.165, 46));
+  const choca = () => {
+    const X = J.s + P.m.x + 8,
+      Y = J.y - 16;
+    if (J.y > SUELO_V - 26) return true;
+    for (const o of J.v) {
+      if (Math.abs(o.x - X) > 90) continue;
+      /* varios puntos de su contorno, que es más o menos un huevo */
+      for (let i = 0; i < 10; i++) {
+        const a = i * 0.628,
+          dx = Math.abs(X + Math.cos(a) * 29 - o.x),
+          y = Y + Math.sin(a) * 33;
+        if (dx < grosorPino(y - (o.y + o.h / 2)) || dx < grosorHielo(o.y - o.h / 2 - y)) return true;
+      }
+    }
+    return false;
+  };
+  const nieve = (x, y, n) => {
+    if (calm) return;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * 6.28,
+        f = 60 + Math.random() * 260;
+      J.p.push({ x, y, vx: Math.cos(a) * f, vy: Math.sin(a) * f - 80, t: 0, r: 3 + Math.random() * 6 });
+    }
+  };
+  const espera = () => {
+    J.quieta = true;
+    J.desde = performance.now();
+    J.vy = J.giro = 0;
+  };
+  const golpe = () => {
+    vibra([30, 40, 30]);
+    nieve(P.m.x + 10, J.y - 10, 22);
+    J.sacude = 1;
+    if (J.fallos) return acaba(true);
+    J.fallos++;
+    /* vuelve un poco atrás, a la altura del hueco que le toca, y espera */
+    const o = J.v.find(q => !q.pasado) || J.v[J.v.length - 1];
+    J.va = { s: o.x - P.m.x - 230, y: o.y };
+    espera();
+    say('¡Casi!', 'Toca y sigue volando.');
+  };
+  const toca = () => {
+    if (!J || J.fin) return;
+    if (J.quieta) {
+      if (performance.now() - J.desde < 350) return;
+      J.quieta = false;
+      if (J.va) {
+        J.s = J.va.s;
+        J.y = J.va.y;
+        J.va = null;
+      }
+      calla();
+    }
+    J.vy = BRINCA;
+    J.ala = 0; // empieza otro aleteo
+    vibra(7);
+    if (!calm) J.p.push({ x: P.m.x - 34, y: J.y + 26, vx: -60, vy: 50, t: 0.1, r: 6 }, { x: P.m.x - 20, y: J.y + 34, vx: -30, vy: 70, t: 0.15, r: 5 });
+  };
+
+  /* ---------- Cada cuadro ---------- */
+  const pon = (c, [x, y, w, h], X, Y, s = 1, giro = 0) => {
+    if (!c || !c.width) return;
+    g.save();
+    g.translate(X, Y);
+    if (giro) g.rotate(giro);
+    g.drawImage(c, x * s, y * s, w * s, h * s);
+    g.restore();
+  };
+  const ESTELA = ['#FF4B9B', '#FF9B54', '#FFD23F', '#38C7B0', '#8E5BE0'];
+  const dibuja = ahora => {
+    const { m, c } = P,
+      { W, H, L: ancho } = m;
+    if (lz.width !== Math.round(W * m.z) || lz.height !== Math.round(H * m.z)) {
+      lz.width = Math.round(W * m.z);
+      lz.height = Math.round(H * m.z);
+      lz.style.width = W + 'px';
+      lz.style.height = H + 'px';
+    }
+    const k = m.z * m.u;
+    g.setTransform(k, 0, 0, k, 0, 0);
+    J.tono += (Math.floor(J.n / CADA) - J.tono) * 0.02;
+    const i = Math.floor(J.tono),
+      f = J.tono - i,
+      A = CIELO[i % 4],
+      B = CIELO[(i + 1) % 4],
+      cielo = g.createLinearGradient(0, 0, 0, SUELO_V);
+    cielo.addColorStop(0, mezcla(A[0], B[0], f));
+    cielo.addColorStop(1, mezcla(A[1], B[1], f));
+    g.fillStyle = cielo;
+    g.fillRect(0, 0, ancho + 1, ALTO);
+    /* montes y nubes, más despacio cuanto más lejos */
+    for (let q = Math.floor((J.s * 0.18) / 380) - 1; q * 380 - J.s * 0.18 < ancho; q++) pon(c.monte, [0, 0, 400, 260], q * 380 - J.s * 0.18, SUELO_V - 232);
+    for (let q = Math.floor((J.s * 0.32) / 300) - 1; q * 300 - J.s * 0.32 < ancho; q++) pon(c.nube, [0, 0, 200, 110], q * 300 - J.s * 0.32, 215 + ((q * 7919) % 5) * 48, 0.7);
+    if (J.sacude > 0 && !calm) g.translate(Math.sin(ahora / 18) * 7 * J.sacude, 0);
+    J.velo = lerp(J.velo, J.quieta && !$('say').classList.contains('off') ? 0.25 : 1, 0.14);
+    for (const o of J.v) {
+      const x = o.x - J.s;
+      if (x < -100 || x > ancho + 100) continue;
+      g.globalAlpha = J.velo; // con algo que leer, los de arriba se apagan un poco
+      pon(c.hielo, HIELO, x, o.y - o.h / 2);
+      g.globalAlpha = 1;
+      pon(c.pino, PINO, x, o.y + o.h / 2);
+    }
+    /* la nieve del suelo */
+    g.fillStyle = '#fff';
+    g.beginPath();
+    g.moveTo(-20, ALTO + 5);
+    const r = 90,
+      d = -(((J.s % (r * 2)) + r * 2) % (r * 2));
+    g.lineTo(d - r, SUELO_V);
+    for (let x = d - r, q = 0; x < ancho + 20; x += r, q++) g.quadraticCurveTo(x + r / 2, SUELO_V + (q % 2 ? 9 : -9), x + r, SUELO_V);
+    g.lineTo(ancho + 20, ALTO + 5);
+    g.fill();
+    g.fillStyle = '#DCE6FB';
+    g.fillRect(-10, SUELO_V + 34, ancho + 20, ALTO);
+    /* la estela, que va detrás de él */
+    if (J.e.length > 1)
+      ESTELA.forEach((color, q) => {
+        g.strokeStyle = color;
+        g.lineWidth = 6.4;
+        g.lineCap = g.lineJoin = 'round';
+        g.beginPath();
+        J.e.forEach(([x, y], n) => g[n ? 'lineTo' : 'moveTo'](x - J.s, y - 12 + q * 6));
+        g.stroke();
+      });
+    /* él, con un ala por detrás y otra por delante */
+    if (!(J.sube > 0.6)) {
+      const flota = J.quieta && !calm ? Math.sin(ahora / 260) * 9 : 0,
+        t = J.quieta ? (ahora / 420) % 1 : J.ala,
+        a = J.fin ? 0.9 : t < 1 ? lerp(-1.25, 0.35, 0.5 + 0.5 * Math.cos(t * Math.PI * 2)) : 0.35; // abajo de golpe y arriba otra vez
+      g.save();
+      g.translate(m.x, J.y + flota);
+      g.rotate(J.giro);
+      g.scale(TALLA_V, TALLA_V);
+      pon(c.ala2, [-76, -70, 84, 90], -4, -14, 1, a + 0.45);
+      pon(c.el, [-130, -130, 240, 200], 0, 0);
+      pon(c.ala, [-76, -70, 84, 90], -8, -4, 1, a);
+      g.restore();
+    }
+    for (const p of J.p) {
+      g.globalAlpha = 1 - p.t / 0.6;
+      g.fillStyle = '#fff';
+      g.beginPath();
+      g.arc(p.x, p.y, p.r, 0, 7);
+      g.fill();
+    }
+    g.globalAlpha = 1;
+    if (J.sube >= 0) {
+      g.setTransform(m.z, 0, 0, m.z, 0, 0);
+      nevadaFinal(g, m, J.sube, c.uni);
+    }
+  };
+
+  const paso = ahora => {
+    let dt = Math.min(0.05, Math.max(0, (ahora - J.antes) / 1000));
+    J.antes = ahora;
+    J.sacude = Math.max(0, J.sacude - dt * 3);
+    if (J.sube >= 0) J.sube = Math.min(1, J.sube + dt / (calm ? 0.2 : 1.05));
+    else if (J.fin) {
+      /* cae dando vueltas hasta la nieve */
+      J.vy += CAE * dt;
+      J.y = Math.min(SUELO_V + 90, J.y + J.vy * dt);
+      J.giro += dt * 7;
+      if (ahora > J.caida) J.sube = 0;
+    } else if (J.quieta) {
+      if (J.va) {
+        const q = Math.min(1, dt * 7);
+        J.s += (J.va.s - J.s) * q;
+        J.y += (J.va.y - J.y) * q;
+      }
+      J.e = [];
+    } else {
+      /* a trozos cortos: que con un tirón no atraviese nada */
+      for (let queda = dt; queda > 0 && !J.quieta && !J.fin; queda -= 0.017) {
+        const h = Math.min(0.017, queda);
+        J.t += h;
+        J.s += va(J.t) * h;
+        J.vy = Math.min(720, J.vy + CAE * h);
+        J.y = Math.max(60, J.y + J.vy * h);
+        for (const o of J.v)
+          if (!o.pasado && o.x < J.s + P.m.x - 34) {
+            o.pasado = true;
+            J.n++;
+            J.puntos += VALE;
+            if (J.n % CADA) marcador.puntos(J.puntos);
+            else {
+              J.puntos += PREMIO;
+              marcador.puntos(J.puntos, { mas: PREMIO, x: P.m.x * P.m.u, y: (J.y - 70) * P.m.u });
+              calm || burst(P.m.x * P.m.u, J.y * P.m.u, 40, 0.8);
+            }
+          }
+        if (choca()) golpe();
+      }
+      J.ala += dt / 0.3;
+      const g0 = tope(J.vy / 900, -0.36, 0.62);
+      if (!J.quieta) J.giro += (g0 - J.giro) * Math.min(1, dt * 12);
+      J.e.push([J.s + P.m.x - 34, J.y + 4]);
+      while (J.e.length && J.e[0][0] < J.s + P.m.x - 34 - 105) J.e.shift();
+    }
+    if (!J.fin) llena();
+    while (J.v.length && J.v[0].x < J.s - 400) J.v.shift();
+    for (const p of J.p) {
+      p.t += dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 520 * dt;
+    }
+    J.p = J.p.filter(p => p.t < 0.6);
+    dibuja(ahora);
+  };
+  const vuelta = () => {
+    ultimaRaf = 0;
+    if (!J || !raiz.classList.contains('on')) return;
+    try {
+      paso(performance.now());
+      if (J.sube >= 1) {
+        J.hecho = true;
+        return J.ok({ puntos: J.puntos }); // y se queda quieto
+      }
+    } catch (e) {
+      __red.falla(e, 'vuela');
+      return J.ok({ puntos: J.puntos });
+    }
+    ultimaRaf = requestAnimationFrame(vuelta);
+  };
+  const acaba = perdida => {
+    if (!J || J.fin) return;
+    J.fin = true;
+    J.quieta = false;
+    J.va = null;
+    J.e = [];
+    escucha(false);
+    calla();
+    if (perdida) J.vy = -420;
+    J.caida = performance.now() + (perdida ? 850 : 0);
+    if (!J.puntos && !perdida) J.ok({ puntos: 0 });
+  };
+
+  /* ---------- El dedo ---------- */
+  const baja = ev => {
+      ev.preventDefault();
+      toca();
+    },
+    pulsa = ev => {
+      if (ev.repeat || (ev.key !== ' ' && ev.key !== 'ArrowUp') || document.activeElement.tagName === 'BUTTON') return;
+      ev.preventDefault();
+      toca();
+    },
+    /* se ha ido a otra aplicación o ha girado el móvil: espera a un toque, y no cuenta como choque */
+    para = () => {
+      if (!J || J.fin || J.quieta) return;
+      const o = J.v.find(q => !q.pasado);
+      if (!o) return;
+      J.va = { s: Math.min(J.s, o.x - P.m.x - 200), y: o.y };
+      espera();
+    },
+    oculta = () => document.hidden && para();
+  let oye = false;
+  const escucha = si => {
+    if (si === oye) return;
+    oye = si;
+    const f = si ? 'addEventListener' : 'removeEventListener';
+    raiz[f]('pointerdown', baja);
+    window[f]('keydown', pulsa);
+    document[f]('visibilitychange', oculta);
+  };
+  const quieto = () => {
+    escucha(false);
+    cancelAnimationFrame(ultimaRaf);
+    ultimaRaf = 0;
+    J = null;
+  };
+
+  return {
+    id: 'vuela',
+    nombre: 'Volar',
+    icono: ICONO,
+    alista: orden => alista(orden),
+    async juega({ tapa, historia }) {
+      const yo = ++turno;
+      quieto();
+      calla();
+      const orden = historia ? 8 : 0.5;
+      alista(orden, !!historia);
+      await taller.listo(P.orden, 4000);
+      return new Promise((ok, no) => {
+        (async () => {
+          await tapa(() => {
+            if (!lz) {
+              lz = lienzo(1, 1, raiz);
+              g = lz.getContext('2d');
+            }
+            J = { ok, s: 0, y: 400, vy: 0, giro: 0, ala: 1, sig: Math.max(P.m.x + 480, P.m.L * 0.72), y0: 400, hechos: 0, v: [], p: [], e: [], n: 0, puntos: 0, t: 0, velo: 1, fallos: 0, tono: 0, sube: -1, sacude: 0, antes: performance.now() };
+            llena();
+            espera();
+            raiz.removeAttribute('aria-hidden');
+            raiz.classList.add('on');
+            marcador.pon({ juego: 'vuela', historia, alSalir: () => acaba(false) });
+            say('A volar', 'Toca para aletear y pasa entre los pinos.');
+            vuelta();
+          });
+          if (yo !== turno || !J) return;
+          escucha(true);
+          /*PRUEBA_VUELA*/
+        })().catch(no);
+      });
+    },
+    quieto,
+    quita() {
+      turno++;
+      pide++;
+      quieto();
+      raiz.classList.remove('on');
+      raiz.setAttribute('aria-hidden', 'true');
+      sueltaP(P);
+      vacia(raiz);
+      P = lz = g = null;
+    },
+    async ajusta() {
+      if (!P || !J || !raiz.classList.contains('on')) return;
+      if (medidas().v === P.m.v) return;
+      para();
+      const vieja = P,
+        yo = turno,
+        lista = alista(P.orden, P.gafas),
+        p = P;
+      p.c = { ...vieja.c, ...p.c }; // hasta que estén a la medida nueva valen las de antes, estiradas
+      if (J.va) J.va.s += vieja.m.x - p.m.x;
       await lista;
       if (yo === turno && J && J.hecho && P === p) dibuja(performance.now());
     },
@@ -13252,7 +13721,7 @@ const elige = (() => {
 /* ---------- Las partidas ----------
    Un juego es un objeto con id, nombre, icono(), alista(), juega(), quita() y ajusta(). Aquí se juntan con el marcador, la clasificación, la
    ruleta del viaje y el selector de la tarta. Pase lo que pase dentro de un juego, de aquí se sale: detrás está el vale. */
-const JUEGOS = [bajada, dosmil, piano];
+const JUEGOS = [bajada, dosmil, piano, vuela];
 const juegoDe = id => JUEGOS.find(j => j.id === id) || dosmil;
 let jugando = false; // hay un juego, un selector o una clasificación esperando a quien juega: que nadie dé la escena por parada
 /* Una partida, y las que se quieran repetir */
@@ -13964,7 +14433,7 @@ function abreVale() {
     const hay = (e, c) => $(e).classList.contains(c),
       q = hay('sheet', 'open')
         ? '#5b2bb5'
-        : ['juego', 'dosmil', 'piano', 'ruleta', 'subida'].some(e => hay(e, 'on'))
+        : ['juego', 'dosmil', 'piano', 'vuela', 'ruleta', 'subida'].some(e => hay(e, 'on'))
           ? '#3ba4ee'
           : tapado
             ? '#6a28c6'
