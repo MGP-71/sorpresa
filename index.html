@@ -29,7 +29,7 @@
 <noscript><style>
 html,body{height:auto;overflow:auto}
 main{height:auto;min-height:100vh;overflow:visible;user-select:text;-webkit-user-select:text}
-#mundo,#nieve,#cake,#subida,#juego,#dosmil,#ruleta,#marcador,#elige,#tabla,#cortina,#fx,#telon,#hot,#say,#sheet{display:none}
+#mundo,#nieve,#cake,#subida,#juego,#dosmil,#piano,#ruleta,#marcador,#elige,#tabla,#cortina,#fx,#telon,#hot,#say,#sheet{display:none}
 .sinjs{max-width:30em;margin:0 auto;padding:34px 24px 56px;color:#fff;font-size:19px;line-height:1.5}
 .sinjs h1{font-size:40px;text-align:center;margin:10px 0 22px}
 .sinjs img{display:block;width:210px;height:210px;margin:0 auto}
@@ -2816,6 +2816,29 @@ button,
     padding-left: 40%;
   }
 }
+/* El piano (097-piano.js): un lienzo y nada más */
+#piano {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  overflow: hidden;
+  visibility: hidden;
+  background: #dcefff;
+  touch-action: none;
+  cursor: pointer;
+}
+#piano.on {
+  visibility: visible;
+}
+#piano canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
 /* ---------- El vale: un billete de tres piezas, plano ----------
    Sin JavaScript ya se lee; 170-vale.js le pone el dibujo, los iconos y el sello. */
 #sheet {
@@ -3200,6 +3223,7 @@ button,
 <div id="subida" aria-hidden="true"></div>
 <div id="juego" aria-hidden="true"><div id="jfondo"></div><canvas id="jlienzo"></canvas></div>
 <div id="dosmil" aria-hidden="true"></div>
+<div id="piano" aria-hidden="true"></div>
 <div id="ruleta" aria-hidden="true"></div>
 <div id="say" class="lt" aria-live="polite"><h1 class="big" aria-label="¡Feliz cumple, Laura!"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xNCAtNCAzNjkgMTc0IiB3aWR0aD0iMzY5IiBoZWlnaHQ9IjE3NCI+PGRlZnM+PGcgaWQ9ImxldHJhMCI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzAuNSAxNTQpIHJvdGF0ZSgtNCkgc2NhbGUoMC4xMTIpIHRyYW5zbGF0ZSgtMjcyIDApIiBmaWxsPSJpbmhlcml0Ij48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwIDApIiBkPSJNMTI0IDBRNzQgMCA1NyAtNlE0MCAtMTEgNDAgLTI0Vi02NDZRNDAgLTY2OCA5OCAtNjkwUTE1NiAtNzExIDIyOCAtNzExUTI5MiAtNzExIDMxMiAtNjg0UTMxOSAtNjc0IDMxOSAtNjY0Vi0yMjFRNDQxIC0yMjkgNTAzIC0yMjlRNTI0IC0yMjkgNTI0IC0xNjJRNTI0IC05NiA1MTUgLTQ4UTUwNiAwIDQ5MSAwWiIvPjwvZz48L2c+PGcgaWQ9ImxldHJhMSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTUuMSAxNTApIHJvdGF0ZSgzKSBzY2FsZSgwLjExMikgdHJhbnNsYXRlKC0zMzIgMCkiIGZpbGw9ImluaGVyaXQiPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMCkiIGQ9Ik0yMjUgOVExMzQgOSA4MiAtMzRRNjEgLTUyIDQ2IC04N1EzMCAtMTIyIDMwIC0xNjlRMzAgLTIxNiA1MiAtMjUxUTc1IC0yODYgMTA3IC0zMDVRMTM5IC0zMjQgMTgyIC0zMzZRMjQ3IC0zNTMgMzI1IC0zNTNIMzU4UTM1OCAtMzk0IDMzMCAtNDExUTMxOCAtNDE4IDI5NCAtNDE4UTI2OSAtNDE4IDIzNCAtNDA1UTIwMCAtMzkyIDE3NyAtMzc4UTE1NCAtMzY1IDE0NiAtMzY1UTEyOCAtMzY1IDk3IC00MTJRNjYgLTQ2MCA2NiAtNDk5UTY2IC01MTIgMTAzIC01MzNRMTQwIC01NTQgMjA4IC01NzJRMjc1IC01ODkgMzM5IC01ODlRNDAzIC01ODkgNDUwIC01NzhRNDk2IC01NjggNTI2IC01NTNRNTU1IC01MzggNTc2IC01MTNRNTk2IC00ODggNjA2IC00NjhRNjE3IC00NDggNjIyIC00MTZRNjI5IC0zNzkgNjI5IC0zMjVWLTI0UTYyOSAtMTMgNTc2IC02UTUyMiAwIDQ3MCAwUTQxNyAwIDQwMiAtM1EzODYgLTYgMzgzIC0xMFEzODAgLTE0IDM3OCAtMjRMMzcwIC04MUgzNjJRMzM3IDkgMjI1IDlaTTM1OSAtMTU3Vi0yNzRRMzMzIC0yNzQgMzE3IC0yNTJRMzAxIC0yMzAgMzAxIC0yMDJRMzAxIC0xMzYgMzMxIC0xMzZRMzQ0IC0xMzYgMzUyIC0xNDJRMzU5IC0xNDkgMzU5IC0xNTdaIi8+PC9nPjwvZz48ZyBpZD0ibGV0cmEyIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNzIuMyAxNTMpIHJvdGF0ZSgtMykgc2NhbGUoMC4xMTIpIHRyYW5zbGF0ZSgtMzM5IDApIiBmaWxsPSJpbmhlcml0Ij48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwIDApIiBkPSJNMjM2IDlRMTI0IDkgODAgLTQ5UTM1IC0xMDcgMzUgLTI1MVYtNTIzUTM1IC01NDMgOTQgLTU2MlExNTMgLTU4MCAyMTggLTU4MFEzMDUgLTU4MCAzMDUgLTUzNVYtMjgxUTMwNSAtMjA1IDMxMSAtMTcwUTMxNyAtMTM2IDM0MSAtMTM2UTM3MyAtMTM2IDM3MyAtMTYzVi01MjNRMzczIC01NDQgNDM1IC01NjJRNDk3IC01ODAgNTcwIC01ODBRNjQzIC01ODAgNjQzIC01NDFWLTI2UTY0MyAtMTIgNTgwIC02UTUxNyAwIDQ1NiAwUTM5NSAwIDM5NCAtMTZMMzg0IC04MUgzNzZRMzY3IC00NSAzNDAgLTIyUTMyNiAtMTAgMjk4IDBRMjcxIDkgMjM2IDlaIi8+PC9nPjwvZz48ZyBpZD0ibGV0cmEzIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNDAgMTQ4KSByb3RhdGUoMykgc2NhbGUoMC4xMTIpIHRyYW5zbGF0ZSgtMjkzIDApIiBmaWxsPSJpbmhlcml0Ij48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwIDApIiBkPSJNMzA1IC0zMTZWLTI0UTMwNSAtMTMgMjQ4IC02UTE5MiAwIDEzMiAwUTcxIDAgNTMgLTZRMzUgLTExIDM1IC0yNFYtNTE3UTM1IC01MzYgOTAgLTU1OFExNDYgLTU4MCAyMTIgLTU4MFEyNzcgLTU4MCAyODUgLTU0NEwyOTUgLTQ5OEgzMDJRMzE2IC01MzYgMzY5IC01NjJRNDIyIC01ODkgNDc1IC01ODlRNTI4IC01ODkgNTUwIC01NzJRNTcxIC01NTUgNTcxIC01MjhRNTcxIC01MDIgNTY3IC00NjFRNTYzIC00MjAgNTQ4IC0zNzJRNTMyIC0zMjQgNTA3IC0zMjRRNDk3IC0zMjQgNDQ0IC0zMzlRMzkxIC0zNTQgMzU2IC0zNTRRMzIyIC0zNTQgMzE0IC0zNDRRMzA1IC0zMzQgMzA1IC0zMTZaIi8+PC9nPjwvZz48ZyBpZD0ibGV0cmE0Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMDcgMTUzKSByb3RhdGUoLTIpIHNjYWxlKDAuMTEyKSB0cmFuc2xhdGUoLTMzMiAwKSIgZmlsbD0iaW5oZXJpdCI+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAwKSIgZD0iTTIyNSA5UTEzNCA5IDgyIC0zNFE2MSAtNTIgNDYgLTg3UTMwIC0xMjIgMzAgLTE2OVEzMCAtMjE2IDUyIC0yNTFRNzUgLTI4NiAxMDcgLTMwNVExMzkgLTMyNCAxODIgLTMzNlEyNDcgLTM1MyAzMjUgLTM1M0gzNThRMzU4IC0zOTQgMzMwIC00MTFRMzE4IC00MTggMjk0IC00MThRMjY5IC00MTggMjM0IC00MDVRMjAwIC0zOTIgMTc3IC0zNzhRMTU0IC0zNjUgMTQ2IC0zNjVRMTI4IC0zNjUgOTcgLTQxMlE2NiAtNDYwIDY2IC00OTlRNjYgLTUxMiAxMDMgLTUzM1ExNDAgLTU1NCAyMDggLTU3MlEyNzUgLTU4OSAzMzkgLTU4OVE0MDMgLTU4OSA0NTAgLTU3OFE0OTYgLTU2OCA1MjYgLTU1M1E1NTUgLTUzOCA1NzYgLTUxM1E1OTYgLTQ4OCA2MDYgLTQ2OFE2MTcgLTQ0OCA2MjIgLTQxNlE2MjkgLTM3OSA2MjkgLTMyNVYtMjRRNjI5IC0xMyA1NzYgLTZRNTIyIDAgNDcwIDBRNDE3IDAgNDAyIC0zUTM4NiAtNiAzODMgLTEwUTM4MCAtMTQgMzc4IC0yNEwzNzAgLTgxSDM2MlEzMzcgOSAyMjUgOVpNMzU5IC0xNTdWLTI3NFEzMzMgLTI3NCAzMTcgLTI1MlEzMDEgLTIzMCAzMDEgLTIwMlEzMDEgLTEzNiAzMzEgLTEzNlEzNDQgLTEzNiAzNTIgLTE0MlEzNTkgLTE0OSAzNTkgLTE1N1oiLz48L2c+PC9nPjwvZGVmcz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0My45IC00KSBzY2FsZSguOTYpIj48cGF0aCBkPSJNNCAxOEg0NlY1OEg0TDE3IDM4Wk0yNjAgMThIMjE4VjU4SDI2MEwyNDcgMzhaIiBmaWxsPSIjQjUxODVEIiBzdHJva2U9IiMyQjE1NTMiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjYgOFExMzIgMCAyMzggOFY1MlExMzIgNDQgMjYgNTJaIiBmaWxsPSIjRTgzMTdGIiBzdHJva2U9IiMyQjE1NTMiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMzIgMzcpIHNjYWxlKDAuMDI3KSB0cmFuc2xhdGUoLTM2MTYuNSAwKSIgZmlsbD0iI2ZmZiI+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAwKSIgZD0iTTMwIDEyMlE0NiAtMjcyIDQ4IC0yOTRRNTEgLTMxNSA4NiAtMzM1UTEyMCAtMzU1IDE4MyAtMzU1UTI3MCAtMzU1IDI3NCAtMzA4TDMwMSAxMjFRMzAyIDEzMiAyNDQgMTM4UTE4NiAxNDUgMTA4IDE0NVEzMCAxNDUgMzAgMTIyWk0yODYgLTQ5OVEyODYgLTQwOSAxNjQgLTQwOVE0MiAtNDA5IDQyIC00OTlRNDIgLTU1MCA3NCAtNTcwUTEwNyAtNTg5IDE2NiAtNTg5UTIyNCAtNTg5IDI1NSAtNTcyUTI4NiAtNTU0IDI4NiAtNDk5WiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMzMiAwKSIgZD0iTTQwIC0yOVYtNjYzUTQwIC02ODkgNjYgLTcwMFE5MiAtNzExIDE2NCAtNzExSDUzNVE1NTYgLTcxMSA1NTYgLTYzNlE1NTYgLTU2MCA1NDYgLTUyMFE1MzcgLTQ4MSA1MjIgLTQ4MUwzMTkgLTQ5MVYtNDIzUTQ1MiAtNDI5IDQ5NyAtNDI5UTUxMiAtNDI5IDUxOCAtNDEzUTUyMyAtMzk3IDUyMyAtMzUyUTUyMyAtMzA2IDUxMyAtMjY0UTUwMyAtMjIzIDQ4NSAtMjIzTDMxOSAtMjI5Vi0yOVEzMTkgLTE0IDI1NCAtN1ExOTAgMCAxMzIgMFE3NCAwIDU3IC03UTQwIC0xNCA0MCAtMjlaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTE4IDApIiBkPSJNMjk4IC0yMjZRMjk4IC0xNjEgMzYwIC0xNjFRMzk2IC0xNjEgNDU0IC0xODZRNTEyIC0yMTAgNTE1IC0yMTBRNTM0IC0yMTAgNTY1IC0xNTNRNTk2IC05NiA1OTYgLTY5UTU5NiAtMzAgNTE2IC0xMFE0MzYgMTAgMzYwIDEwUTI4MyAxMCAyMzIgLTJRMTgwIC0xNCAxNDggLTMyUTExNSAtNTEgOTAgLTc4UTY2IC0xMDUgNTQgLTEzMFE0MiAtMTU0IDM1IC0xODRRMjUgLTIyOCAyNSAtMjc1UTI1IC00NTcgMTIwIC01MjZRMTY3IC01NjEgMjI1IC01NzVRMjgzIC01ODkgMzYyIC01ODlRNjE1IC01ODkgNjE1IC00MTNRNjE1IC0yMjYgMzMxIC0yMjZaTTI5NiAtMzcyVi0zMDZRMzI1IC0zMDYgMzQ0IC0zMjlRMzYyIC0zNTIgMzYyIC0zODVRMzYyIC00NDUgMzMxIC00NDVRMjk2IC00NDUgMjk2IC0zNzJaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTU1OCAwKSIgZD0iTTMwNSAtNzM0Vi0yNFEzMDUgLTEzIDI0OCAtNlExOTEgMCAxMzAgMFE3MCAwIDUyIC02UTM1IC0xMSAzNSAtMjRWLTcxNlEzNSAtNzM4IDkyIC03NTlRMTQ4IC03ODAgMjEzIC03ODBRMzA1IC03ODAgMzA1IC03MzRaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTg5OCAwKSIgZD0iTTMxMCAtNTE3Vi0yNFEzMTAgLTEzIDI1MiAtNlExOTUgMCAxMzQgMFE3NCAwIDU2IC02UTM5IC0xMSAzOSAtMjRWLTQ5OVEzOSAtNTIxIDk2IC01NDJRMTUyIC01NjQgMjE5IC01NjRRMzEwIC01NjQgMzEwIC01MTdaTTE3NCAtNzgwUTI0MCAtNzgwIDI3OCAtNzYwUTMxNSAtNzQxIDMxNSAtNjkwUTMxNSAtNjAwIDE3NSAtNjAwUTM1IC02MDAgMzUgLTY5MFEzNSAtNzgwIDE3NCAtNzgwWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIyNDggMCkiIGQ9Ik01MzEgLTQyOFE1MzEgLTQxNCA0OTAgLTM1NFE0NDggLTI5MyAzNjUgLTE4N0g1MjZRNTUxIC0xODcgNTUxIC0xMTdRNTUxIC03MSA1MzggLTM2UTUyNSAwIDUwNiAwSDc1UTQ4IDAgMzYgLTQ4UTI1IC05NSAyNSAtMTUwUTI1IC0xNjIgNzIgLTIyMlExMTggLTI4MyAyMTEgLTM5M0g1OFEzMyAtMzkzIDMzIC00NjNRMzMgLTUwOSA0NiAtNTQ0UTU4IC01ODAgNzggLTU4MEg0ODNRNTMxIC01ODAgNTMxIC00MjhaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzA0OSAwKSIgZD0iTTE2NCAtMTdRMTQwIC0yOCAxMTIgLTUwUTg1IC03MiA2NyAtMTAyUTI1IC0xNzQgMjUgLTI5MFEyNSAtMzYyIDQ4IC00MThRNzEgLTQ3NSAxMDQgLTUwNlExMzcgLTUzNyAxODAgLTU1N1EyNDkgLTU4OSAzMTggLTU4OVE0MzQgLTU4OSA0ODAgLTU3MVE1MjUgLTU1MyA1MjUgLTUxMFE1MjUgLTQ2NyA1MTAgLTQxOFE0OTQgLTM3MCA0NjkgLTM3MFE0NjEgLTM3MCA0MjAgLTM4N1EzODAgLTQwNCAzNTAgLTQwNFEzMjEgLTQwNCAzMDYgLTM4MFEyOTAgLTM1NyAyOTAgLTI5MFEyOTAgLTIyMiAzMDQgLTE5OFEzMTggLTE3MyAzNDggLTE3M1EzNzcgLTE3MyA0MjEgLTE5M1E0NjUgLTIxMyA0NzAgLTIxM1E0ODkgLTIxMyA1MDYgLTE2OFE1MjQgLTEyMyA1MjQgLTg4UTUyNCAtMzQgNDY4IC0xMlE0MTIgOSAzMTYgOVEyMjEgOSAxNjQgLTE3WiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM1OTkgMCkiIGQ9Ik0yMzYgOVExMjQgOSA4MCAtNDlRMzUgLTEwNyAzNSAtMjUxVi01MjNRMzUgLTU0MyA5NCAtNTYyUTE1MyAtNTgwIDIxOCAtNTgwUTMwNSAtNTgwIDMwNSAtNTM1Vi0yODFRMzA1IC0yMDUgMzExIC0xNzBRMzE3IC0xMzYgMzQxIC0xMzZRMzczIC0xMzYgMzczIC0xNjNWLTUyM1EzNzMgLTU0NCA0MzUgLTU2MlE0OTcgLTU4MCA1NzAgLTU4MFE2NDMgLTU4MCA2NDMgLTU0MVYtMjZRNjQzIC0xMiA1ODAgLTZRNTE3IDAgNDU2IDBRMzk1IDAgMzk0IC0xNkwzODQgLTgxSDM3NlEzNjcgLTQ1IDM0MCAtMjJRMzI2IC0xMCAyOTggMFEyNzEgOSAyMzYgOVoiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0Mjc3IDApIiBkPSJNOTQ2IC0zMzBWLTI0UTk0NiAtMTMgODkwIC02UTgzMyAwIDc3MiAwUTcxMiAwIDY5NCAtNlE2NzYgLTExIDY3NiAtMjRWLTMwMVE2NzYgLTQ0NCA2NDcgLTQ0NFE2NDAgLTQ0NCA2MzMgLTQzOFE2MjYgLTQzMiA2MjYgLTQxN1YtMjRRNjI2IC0xMyA1NzAgLTZRNTEzIDAgNDUyIDBRMzkxIDAgMzc0IC02UTM1NiAtMTEgMzU2IC0yNFYtMzAxUTM1NiAtNDEyIDM0MiAtNDM0UTMzNSAtNDQ0IDMyNCAtNDQ0UTMwNSAtNDQ0IDMwNSAtNDE3Vi0yNFEzMDUgLTEzIDI0OCAtNlExOTEgMCAxMzAgMFE3MCAwIDUyIC02UTM1IC0xMSAzNSAtMjRWLTUxN1EzNSAtNTM4IDkyIC01NTlRMTUwIC01ODAgMjE0IC01ODBRMjc4IC01ODAgMjg2IC01NDNMMjk1IC00OTlIMzAyUTMzMSAtNTU2IDM5OCAtNTgwUTQyNiAtNTg5IDQ3MCAtNTg5UTU1OCAtNTg5IDU5OCAtNDk5UTYxMSAtNTI5IDY2MyAtNTU5UTcxNSAtNTg5IDc3OCAtNTg5UTg3NyAtNTg5IDkxMiAtNTI4UTk0NiAtNDY2IDk0NiAtMzMwWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUyNTggMCkiIGQ9Ik0zNSAxMjFWLTUxNVEzNSAtNTM2IDkxIC01NThRMTQ3IC01ODAgMjEyIC01ODBRMjQyIC01ODAgMjU5IC01NzNRMjc2IC01NjYgMjgwIC01NTlRMjg0IC01NTIgMjk1IC00OTlIMzAzUTMwNSAtNTA4IDMyMSAtNTI3UTMzNyAtNTQ2IDM1NCAtNTU4UTM3MCAtNTcwIDQwMSAtNTgwUTQzMiAtNTg5IDQ3NCAtNTg5UTUxNSAtNTg5IDU0OSAtNTcwUTU4MyAtNTUyIDYwMCAtNTI4UTYxNiAtNTAzIDYyNiAtNDY2UTYzNSAtNDI4IDYzNiAtNDA2UTYzOCAtMzgzIDYzOCAtMzQwUTYzOCAtMjk4IDYzNSAtMjU2UTYzMiAtMjE1IDYyNCAtMTcyUTYxNiAtMTI5IDYwMSAtOThRNTg2IC02NyA1NjMgLTQyUTUxNyA4IDQyOCA4UTM5NiA4IDM3MiAtMlEzNDcgLTExIDMzNSAtMjRRMzEwIC01MSAzMDYgLTcyTDMwNSAtODJIMjk3TDMxMSA4VjEyMVEzMTEgMTMyIDI1NCAxMzhRMTk2IDE0NSAxMzYgMTQ1UTc1IDE0NSA1NSAxNDBRMzUgMTM0IDM1IDEyMVpNMzA1IC00MjZWLTE2NFEzMDUgLTEzOCAzMzIgLTEzOFEzNjcgLTEzOCAzNjcgLTI5M1EzNjcgLTM3OCAzNTggLTQxMlEzNDkgLTQ0NiAzMzEgLTQ0NlEzMTMgLTQ0NiAzMDUgLTQyNloiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1OTIxIDApIiBkPSJNMzA1IC03MzRWLTI0UTMwNSAtMTMgMjQ4IC02UTE5MSAwIDEzMCAwUTcwIDAgNTIgLTZRMzUgLTExIDM1IC0yNFYtNzE2UTM1IC03MzggOTIgLTc1OVExNDggLTc4MCAyMTMgLTc4MFEzMDUgLTc4MCAzMDUgLTczNFoiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2MjYxIDApIiBkPSJNMjk4IC0yMjZRMjk4IC0xNjEgMzYwIC0xNjFRMzk2IC0xNjEgNDU0IC0xODZRNTEyIC0yMTAgNTE1IC0yMTBRNTM0IC0yMTAgNTY1IC0xNTNRNTk2IC05NiA1OTYgLTY5UTU5NiAtMzAgNTE2IC0xMFE0MzYgMTAgMzYwIDEwUTI4MyAxMCAyMzIgLTJRMTgwIC0xNCAxNDggLTMyUTExNSAtNTEgOTAgLTc4UTY2IC0xMDUgNTQgLTEzMFE0MiAtMTU0IDM1IC0xODRRMjUgLTIyOCAyNSAtMjc1UTI1IC00NTcgMTIwIC01MjZRMTY3IC01NjEgMjI1IC01NzVRMjgzIC01ODkgMzYyIC01ODlRNjE1IC01ODkgNjE1IC00MTNRNjE1IC0yMjYgMzMxIC0yMjZaTTI5NiAtMzcyVi0zMDZRMzI1IC0zMDYgMzQ0IC0zMjlRMzYyIC0zNTIgMzYyIC0zODVRMzYyIC00NDUgMzMxIC00NDVRMjk2IC00NDUgMjk2IC0zNzJaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjkwMSAwKSIgZD0iTTMwMiAtNzAxUTMwMiAtNjcyIDI4NCAtMjE5UTI4MyAtMTk0IDI0OCAtMTc0UTIxMyAtMTU0IDE0OSAtMTU0UTYyIC0xNTQgNTggLTIwMUwzMSAtNzAwUTMwIC03MTEgODggLTcxOFExNDYgLTcyNCAyMjQgLTcyNFEzMDIgLTcyNCAzMDIgLTcwMVpNNDcgLTlRNDcgLTk5IDE2OSAtOTlRMjkxIC05OSAyOTEgLTlRMjkxIDQyIDI1OCA2MlEyMjYgODEgMTY4IDgxUTEwOSA4MSA3OCA2NFE0NyA0NiA0NyAtOVoiLz48L2c+PC9nPjx1c2UgaHJlZj0iI2xldHJhMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIwNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx1c2UgaHJlZj0iI2xldHJhMSIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIwNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx1c2UgaHJlZj0iI2xldHJhMiIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIwNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx1c2UgaHJlZj0iI2xldHJhMyIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIwNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx1c2UgaHJlZj0iI2xldHJhNCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIwNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx1c2UgaHJlZj0iI2xldHJhMCIgZmlsbD0iIzJCMTU1MyIgc3Ryb2tlPSIjMkIxNTUzIiBzdHJva2Utd2lkdGg9IjExNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx1c2UgaHJlZj0iI2xldHJhMSIgZmlsbD0iIzJCMTU1MyIgc3Ryb2tlPSIjMkIxNTUzIiBzdHJva2Utd2lkdGg9IjExNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx1c2UgaHJlZj0iI2xldHJhMiIgZmlsbD0iIzJCMTU1MyIgc3Ryb2tlPSIjMkIxNTUzIiBzdHJva2Utd2lkdGg9IjExNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx1c2UgaHJlZj0iI2xldHJhMyIgZmlsbD0iIzJCMTU1MyIgc3Ryb2tlPSIjMkIxNTUzIiBzdHJva2Utd2lkdGg9IjExNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx1c2UgaHJlZj0iI2xldHJhNCIgZmlsbD0iIzJCMTU1MyIgc3Ryb2tlPSIjMkIxNTUzIiBzdHJva2Utd2lkdGg9IjExNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjx1c2UgaHJlZj0iI2xldHJhMCIgZmlsbD0iI0ZGNEI5QiIvPjx1c2UgaHJlZj0iI2xldHJhMSIgZmlsbD0iI0ZGOUNDNCIvPjx1c2UgaHJlZj0iI2xldHJhMiIgZmlsbD0iI0MzQTZGRiIvPjx1c2UgaHJlZj0iI2xldHJhMyIgZmlsbD0iI0ZGNkZBRSIvPjx1c2UgaHJlZj0iI2xldHJhNCIgZmlsbD0iI0EwNzJGMCIvPjwvc3ZnPgo=" alt="" width="369" height="174" draggable="false"></h1><p>Pide un deseo y mantén el&nbsp;dedo en la tarta para soplar.</p></div>
 <div id="marcador"></div>
@@ -6982,7 +7006,7 @@ const ruleta = (() => {
     enciende();
     const q = M.S[M.sitio];
     vibra([20, 50, 30]);
-    say({ esqui: '¡Toca esquiar!', 2048: '¡Toca el 2048!' }[id] || `¡Toca ${toca.nombre}!`, '');
+    say({ esqui: '¡Toca esquiar!', 2048: '¡Toca el 2048!', piano: '¡Toca el piano!' }[id] || `¡Toca ${toca.nombre}!`, '');
     if (!calm) {
       anima(
         M.sellos[JUEGOS.indexOf(toca)].firstChild,
@@ -10076,6 +10100,523 @@ const dosmil = (() => {
     },
   };
 })();
+/* ---------- El piano ----------
+   Caen teclas por cuatro calles y se tocan antes de que se vayan por abajo. Cada una es la nota siguiente de una melodía, y no suena nada más
+   que lo que se toca. Al primer fallo, la cinta se para y espera; si se vuelve a fallar enseguida, se acaba. Todo va en un lienzo, con las
+   teclas ya pintadas: a cada cuadro solo se copian. Las melodías son populares o sin derechos. */
+const piano = (() => {
+  const raiz = $('piano'),
+    TINTE = ['#FF4B9B', '#FFC928', '#38C7B0', '#8E5BE0'],
+    /* [nota MIDI, cuántas filas dura] */
+    CANCIONES = [
+      // Cumpleaños feliz
+      '67.1 67.1 69.2 67.2 72.2 71.3 67.1 67.1 69.2 67.2 74.2 72.3 67.1 67.1 79.2 76.2 72.2 71.2 69.3 77.1 77.1 76.2 72.2 74.2 72.3',
+      // Jingle Bells
+      '76.1 76.1 76.2 76.1 76.1 76.2 76.1 79.1 72.1 74.1 76.3 77.1 77.1 77.1 77.1 77.1 76.1 76.2 76.1 74.1 74.1 76.1 74.2 79.2 76.1 76.1 76.2 76.1 76.1 76.2 76.1 79.1 72.1 74.1 76.3 77.1 77.1 77.1 77.1 77.1 76.1 76.2 79.1 79.1 77.1 74.1 72.3',
+      // We Wish You a Merry Christmas
+      '67.2 72.2 72.1 74.1 72.1 71.1 69.2 69.2 69.2 74.2 74.1 76.1 74.1 72.1 71.2 67.2 67.2 76.2 76.1 77.1 76.1 74.1 72.2 69.2 67.1 67.1 69.2 74.2 71.2 72.3',
+      // Himno de la alegría
+      '76.1 76.1 77.1 79.1 79.1 77.1 76.1 74.1 72.1 72.1 74.1 76.1 76.2 74.1 74.2 76.1 76.1 77.1 79.1 79.1 77.1 76.1 74.1 72.1 72.1 74.1 76.1 74.2 72.1 72.3',
+    ].map(t => t.split(' ').map(q => q.split('.').map(Number))),
+    /* un cielo claro por melodía */
+    CIELO = [
+      ['#BFE4FF', '#F3FAFF'],
+      ['#FFCFE4', '#FFF5FA'],
+      ['#C4F0E4', '#F4FFFB'],
+      ['#DCD0FF', '#FAF7FF'],
+    ],
+    VALE = 10, // puntos por tecla
+    PREMIO = 100, // y por melodía entera
+    PERDON = 25, // teclas seguidas para que se olvide un fallo
+    TECLA = [-6, -16, 112, 172];
+
+  /* ---------- Dibujos ---------- */
+  const NOTA = (x, y, s, c) =>
+    at(x, y, s, L('M-7 14V-16L15-22V8', c, 6) + `<ellipse cx="-14" cy="15" rx="9" ry="7" fill="${c}"/><ellipse cx="8" cy="9" rx="9" ry="7" fill="${c}"/>`);
+  const NIEVE_T = 'M2 22C-3 8 8-5 24-1 34-11 54-10 62-2 76-9 98-4 98 12 99 24 88 28 82 21 77 33 64 32 59 22 52 30 42 28 38 21 31 36 18 34 16 23 11 28 4 28 2 22Z';
+  const tecla = c =>
+    `<rect x="2" y="4" width="96" height="146" rx="17" fill="${c || '#4A2F9E'}"/>` +
+    T('M80 4H81Q98 4 98 21V133Q98 150 81 150H71Q84 146 84 130V20Q84 8 80 4Z', INK, `opacity="${c ? 0.16 : 0.3}"`) +
+    `<rect x="2" y="4" width="96" height="146" rx="17" fill="none" stroke="${INK}" stroke-width="${K}"/>` +
+    NOTA(48, 90, 1.25, c ? '#fff' : '#CDBBFF') +
+    TC(NIEVE_T, '#fff', K);
+  const ICONO = () =>
+    varios([-38, -12.7, 12.7], (x, i) => `<rect x="${x}" y="-20" width="25.400" height="66" rx="5" fill="${['#fff', '#FFE3EF', '#fff'][i]}" stroke="${INK}" stroke-width="4.600"/>`) +
+    TC('M-20-20H-5V16Q-5 20-9 20H-16Q-20 20-20 16ZM5-20H20V16Q20 20 16 20H9Q5 20 5 16Z', '#8E5BE0', 4.4) +
+    TC('M-44-20C-48-32-36-40-27-35-20-45-4-45 3-37 12-46 28-43 32-35 44-39 50-27 43-19 36-12 29-15 26-20 20-10 9-11 5-20-2-11-13-12-16-20-24-9-41-10-44-20Z', '#fff', 4.6) +
+    NOTA(33, -36, 0.72, PINK);
+
+  /* ---------- El sonido: una caja de música, y solo cuando se toca ---------- */
+  let ac = null;
+  const despierta = () => {
+      try {
+        const A = window.AudioContext || window.webkitAudioContext;
+        if (!ac && A) ac = new A();
+        if (ac && ac.state !== 'running') ac.resume().catch(() => {});
+      } catch {}
+    },
+    suena = (midi, mal) => {
+      if (!ac) return;
+      try {
+        const t = ac.currentTime + 0.002,
+          f = 440 * 2 ** ((midi - 69) / 12),
+          s = ac.createGain();
+        s.gain.value = mal ? 0.16 : 0.3;
+        s.connect(ac.destination);
+        for (const [k, g, d, tipo] of mal
+          ? [[1, 0.8, 0.35, 'triangle'], [1.06, 0.8, 0.35, 'triangle']]
+          : [[1, 0.6, 1.3, 'triangle'], [2, 0.22, 0.8, 'sine'], [4, 0.1, 0.35, 'sine'], [0.5, 0.25, 0.9, 'sine']]) {
+          const o = ac.createOscillator(),
+            v = ac.createGain();
+          o.type = tipo;
+          o.frequency.value = f * k;
+          v.gain.setValueAtTime(0.0001, t);
+          v.gain.exponentialRampToValueAtTime(g, t + 0.006);
+          v.gain.exponentialRampToValueAtTime(0.0001, t + d);
+          o.connect(v);
+          v.connect(s);
+          o.start(t);
+          o.stop(t + d + 0.02);
+        }
+      } catch {}
+    },
+    calla_ = () => {
+      try {
+        ac && ac.close().catch(() => {});
+      } catch {}
+      ac = null;
+    };
+
+  /* ---------- Medidas y pintura ---------- */
+  let P = null, // lo pintado: { m, c, gafas, orden }
+    J = null, // la partida
+    turno = 0,
+    pide = 0,
+    lz = null,
+    g = null,
+    ultimaRaf = 0;
+  const medidas = () => {
+    const { W, H } = vista,
+      delado = W > H * 1.15,
+      ancho = Math.min(W, H * (delado ? 1.05 : 0.72), 620),
+      h = Math.max(H / 6, 82),
+      z = Math.min(devicePixelRatio || 1, 2);
+    return { W, H, delado, ancho, x: (W - ancho) / 2, a: ancho / 4, h, z, v: W + 'x' + H };
+  };
+  const pinta = async (d, [x, y, w, h], kx, ky) => {
+    const c = lienzo(w * kx, h * ky);
+    /* a su medida desde el dibujo, y no estirando una foto */
+    const i = await trae(uri(d, [x, y, w, h], Math.max(kx, ky)));
+    c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+    return c;
+  };
+  const sueltaP = p => p && Object.values(p.c).forEach(c => (p === P || !P || !Object.values(P.c).includes(c)) && (c.width = c.height = 0));
+  const alista = (orden = 8, gafas = orden >= 1) => {
+    const m = medidas();
+    if (P && P.m.v === m.v && P.gafas === gafas) return P.lista;
+    const vieja = P,
+      p = (P = { m, gafas, orden, c: {} }),
+      kx = (m.a * m.z) / 100,
+      ky = (m.h * m.z) / 152,
+      k = Math.min(kx, 1.6 * m.z),
+      yo = ++pide;
+    const pon = (n, d, c, a, b) =>
+      taller.pon(async () => {
+        if (yo !== pide) return;
+        const l = await pinta(d, c, a, b);
+        if (yo !== pide) return;
+        const antes = p.c[n]; // la de la otra medida, que servía mientras tanto
+        p.c[n] = l;
+        if (antes) antes.width = antes.height = 0;
+      }, orden);
+    p.k = [kx, ky];
+    p.lista = Promise.all([
+      pon('t', tecla(), TECLA, kx, ky),
+      ...TINTE.map((c, i) => pon('t' + i, tecla(c), TECLA, kx, ky)),
+      pon('mal', tecla('#F0405F'), TECLA, kx, ky),
+      pon('uni', MASCOTA('fiesta', gafas), [-120, -220, 240, 230], 1.5 * m.z, 1.5 * m.z),
+      m.x > 60 && pon('abeto', ABETO(0), [-70, -170, 140, 180], k, k),
+    ]).then(() => {
+      if (vieja && vieja !== P) sueltaP(vieja);
+    });
+    return p.lista;
+  };
+
+  /* ---------- La cinta ---------- */
+  const ritmo = n => 2.9 + 3 * (1 - Math.exp(-n / 150)) + n * 0.004, // filas por segundo
+    yDe = r => P.m.H - (r - J.s) * P.m.h; // el borde de abajo de una tecla
+  const llena = () => {
+    while (J.fila < J.s + 9) {
+      const c = CANCIONES[J.cancion % CANCIONES.length],
+        [nota, dura] = c[J.i];
+      let k = (Math.random() * 3) | 0;
+      if (k >= J.calle) k++; // nunca dos seguidas en la misma calle
+      J.calle = k;
+      J.v.push({ r: J.fila, k, nota, ultima: J.i === c.length - 1, n: J.cancion, ve: J.quieta ? 0 : 1, dada: 0 });
+      J.fila += dura;
+      if (++J.i >= c.length) {
+        J.i = 0;
+        J.cancion++;
+      }
+    }
+  };
+  const pendiente = () => J.v.find(t => !t.dada);
+  const chispas = (x, y, c) => {
+    if (calm) return;
+    for (let i = 0; i < 7; i++) {
+      const a = Math.random() * 6.28,
+        f = 90 + Math.random() * 190;
+      J.p.push({ x, y, vx: Math.cos(a) * f, vy: Math.sin(a) * f - 90, t: 0, c: i % 3 ? c : '#fff', r: 3 + Math.random() * 4 });
+    }
+  };
+  const espera = t => {
+    J.quieta = t;
+    J.desde = performance.now();
+  };
+  const falla = t => {
+    /* t: la que toca ahora. El primer fallo se perdona */
+    suena(46, true);
+    vibra([30, 40, 30]);
+    if (J.bien < PERDON && J.fallos) return acaba(true, t);
+    J.fallos++;
+    J.bien = 0;
+    J.roja = { t, hasta: performance.now() + 600 };
+    J.vuelve = Math.min(J.s, t.r - 1.2); // la tecla vuelve a la vista y espera
+    espera(t);
+    say('¡Casi!', 'Toca la tecla y sigue.');
+  };
+  const toca = (x, y) => {
+    if (!J || J.fin) return;
+    despierta();
+    const { m } = P,
+      k = Math.floor((x - m.x) / m.a);
+    if (k < 0 || k > 3) return;
+    const cerca = J.v.filter(t => !t.dada && t.k === k && y < yDe(t.r) + m.h * 0.7 && y > yDe(t.r) - m.h * 1.6),
+      t = cerca[0];
+    if (J.quieta) {
+      if (t !== J.quieta || performance.now() - J.desde < 250) return;
+      calla();
+      J.leido = performance.now() + 380; // el texto se va antes de que salgan las de detrás
+      J.quieta = null;
+      J.vuelve = null;
+      J.roja = null;
+    }
+    if (!t) {
+      const q = pendiente();
+      return q && falla(q);
+    }
+    t.dada = performance.now();
+    J.bien++;
+    J.n++;
+    J.puntos += VALE;
+    suena(t.nota);
+    vibra(8);
+    const px = m.x + (k + 0.5) * m.a,
+      py = yDe(t.r) - m.h / 2;
+    chispas(px, py, TINTE[k]);
+    if (t.ultima) {
+      J.puntos += PREMIO;
+      marcador.puntos(J.puntos, { mas: PREMIO, x: px, y: py });
+      calm || burst(px, py, 46, 0.9);
+    } else marcador.puntos(J.puntos);
+  };
+
+  /* ---------- Cada cuadro ---------- */
+  const copo = (x, y, r, c) => {
+    g.fillStyle = c;
+    g.beginPath();
+    g.arc(x, y, r, 0, 7);
+    g.fill();
+  };
+  const dibuja = ahora => {
+    const { m, c } = P,
+      { W, H, a, h, x: x0 } = m,
+      [kx, ky] = P.k;
+    if (lz.width !== Math.round(W * m.z) || lz.height !== Math.round(H * m.z)) {
+      lz.width = Math.round(W * m.z);
+      lz.height = Math.round(H * m.z);
+      lz.style.width = W + 'px';
+      lz.style.height = H + 'px';
+    }
+    g.setTransform(m.z, 0, 0, m.z, 0, 0);
+    /* el cielo, que pasa de un color al de la melodía siguiente */
+    const q = pendiente(),
+      n = q ? q.n : J.cancion;
+    J.tono += (n - J.tono) * 0.04;
+    const i = Math.floor(J.tono),
+      f = J.tono - i,
+      A = CIELO[i % 4],
+      B = CIELO[(i + 1) % 4],
+      cielo = g.createLinearGradient(0, 0, 0, H);
+    cielo.addColorStop(0, mezcla(A[0], B[0], f));
+    cielo.addColorStop(1, mezcla(A[1], B[1], f));
+    g.fillStyle = cielo;
+    g.fillRect(0, 0, W, H);
+    /* a los lados, si hay sitio, nieve y abetos */
+    if (x0 > 60) {
+      g.fillStyle = '#fff';
+      g.beginPath();
+      g.ellipse(x0 * 0.3, H + H * 0.1, x0 * 0.95, H * 0.26, 0, 0, 7);
+      g.ellipse(W - x0 * 0.3, H + H * 0.1, x0 * 0.95, H * 0.26, 0, 0, 7);
+      g.fill();
+      if (c.abeto && c.abeto.width) {
+        const w = Math.min(x0 * 0.8, H * 0.4),
+          al = (w * 180) / 140;
+        g.drawImage(c.abeto, x0 * 0.45 - w / 2, H * 0.9 - al, w, al);
+        g.drawImage(c.abeto, W - x0 * 0.45 - w / 2, H * 0.9 - al, w, al);
+      }
+    }
+    /* las cuatro calles */
+    for (let k = 0; k < 4; k++) {
+      g.fillStyle = k % 2 ? 'rgba(255,255,255,.62)' : 'rgba(255,255,255,.38)';
+      g.fillRect(x0 + k * a, 0, a, H);
+    }
+    g.fillStyle = 'rgba(43,21,83,.16)';
+    for (let k = x0 > 4 ? 0 : 1; k < (x0 > 4 ? 5 : 4); k++) g.fillRect(x0 + k * a - 1, 0, 2, H);
+    /* copos que bajan con la cinta */
+    for (let j = 0; j < 16; j++) {
+      const y = (((j * 0.618 * H + J.s * h * (0.25 + (j % 4) * 0.08) + ahora * 0.012) % (H + 20)) + H + 20) % (H + 20);
+      copo(((j * 0.382 + 0.1) % 1) * W, y - 10, 2 + (j % 3), 'rgba(255,255,255,.95)');
+    }
+    /* las teclas */
+    const techo = bajoTexto() + marcador.alto() * 0.6;
+    for (const t of J.v) {
+      const y = yDe(t.r) - h;
+      if (y > H + 20 || y < -h - 20) continue;
+      const tapa = J.quieta && t !== J.quieta && y < techo; // con algo que leer arriba, las de detrás no estorban
+      t.ve = calm ? +!tapa : tope(t.ve + (tapa ? -0.09 : ahora < J.leido && y < techo ? 0 : 0.09));
+      let z = 1,
+        al = t.ve,
+        s = c.t;
+      if (t.dada) {
+        const e = tope((ahora - t.dada) / 260);
+        if (e >= 1) continue;
+        s = c['t' + t.k];
+        z = 1 + 0.12 * Math.sin(e * 3.14) - 0.25 * e * e;
+        al = 1 - e * e;
+      } else if (J.roja && J.roja.t === t && ahora < J.roja.hasta) s = c.mal;
+      else if (J.quieta === t) {
+        s = c['t' + t.k];
+        if (!calm) z = 1 + 0.035 * Math.sin(ahora / 190);
+      }
+      if (!s || !s.width || al <= 0) continue;
+      g.globalAlpha = al;
+      const w = (TECLA[2] * kx) / m.z,
+        hh = (TECLA[3] * ky) / m.z,
+        cx = x0 + (t.k + 0.5) * a,
+        cy = y + h / 2,
+        ex = -(50 - TECLA[0]) * (kx / m.z),
+        ey = -(76 - TECLA[1]) * (ky / m.z);
+      g.drawImage(s, cx + ex * z * 0.95, cy + ey * z * 0.95, w * z * 0.95, hh * z * 0.95);
+      g.globalAlpha = 1;
+    }
+    for (const p of J.p) {
+      g.globalAlpha = 1 - p.t / 0.55;
+      copo(p.x, p.y, p.r, p.c);
+    }
+    g.globalAlpha = 1;
+    if (J.sube >= 0) corona(J.sube);
+  };
+  /* El final: sube la nieve, se va la cinta y asoma él, en lo que deja libre la hoja de los puntos */
+  const corona = e => {
+    const { W, H, delado } = P.m,
+      cima = H * (delado ? 0.72 : Math.min(0.345, Math.max(H - 400, H * 0.33) / H)),
+      sube = suave(0, 0.62, e),
+      asoma = suave(0.55, 1, e),
+      y = lerp(H + 40, cima, sube),
+      s = tope((cima - 62) / 215, 0.4, 1.4),
+      x = delado ? W * 0.22 : W / 2;
+    g.globalAlpha = sube;
+    const cielo = g.createLinearGradient(0, 0, 0, H);
+    cielo.addColorStop(0, '#4bb2f2');
+    cielo.addColorStop(0.5, '#8fd7fa');
+    g.fillStyle = cielo;
+    g.fillRect(0, 0, W, H);
+    g.globalAlpha = 1;
+    const u = P.c.uni;
+    if (u && u.width && asoma > 0) {
+      g.save();
+      g.beginPath();
+      g.rect(0, 0, W, y + 10 * s);
+      g.clip();
+      g.drawImage(u, x - 120 * s, y - 220 * s + (1 - asoma) * 235 * s + 8 * s, 240 * s, 230 * s);
+      g.restore();
+    }
+    const loma = (dy, color) => {
+      const r = Math.max(70, W / 5);
+      g.fillStyle = color;
+      g.beginPath();
+      g.moveTo(-5, H + 5);
+      g.lineTo(-5, y + dy);
+      for (let xx = -5, k = 0; xx < W; xx += r, k++) g.quadraticCurveTo(xx + r / 2, y + dy + (k % 2 ? 11 : -9), xx + r, y + dy);
+      g.lineTo(W + 5, H + 5);
+      g.fill();
+    };
+    loma(4, '#fff');
+    loma(H * 0.12, '#E9EFFD');
+  };
+
+  const paso = ahora => {
+    const dt = Math.min(0.05, Math.max(0, (ahora - J.antes) / 1000));
+    J.antes = ahora;
+    if (J.sube >= 0) J.sube = Math.min(1, J.sube + dt / (calm ? 0.2 : 1.05));
+    else if (J.fin) {
+      if (J.vuelve != null) J.s += (J.vuelve - J.s) * Math.min(1, dt * 11);
+      if (ahora > J.caida) J.sube = 0;
+    } else if (J.quieta) {
+      if (J.vuelve != null) J.s += (J.vuelve - J.s) * Math.min(1, dt * 11);
+    } else {
+      J.s += ritmo(J.n) * dt;
+      const t = pendiente();
+      if (t && t.r + 0.86 < J.s) falla(t);
+    }
+    if (!J.fin) llena();
+    while (J.v.length && J.v[0].dada && J.v[0].r + 2 < J.s) J.v.shift();
+    for (const p of J.p) {
+      p.t += dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 620 * dt;
+    }
+    J.p = J.p.filter(p => p.t < 0.55);
+    dibuja(ahora);
+  };
+  const vuelta = ahora => {
+    ultimaRaf = 0;
+    if (!J || !raiz.classList.contains('on')) return;
+    try {
+      paso(performance.now());
+      if (J.sube >= 1) {
+        J.hecho = true;
+        return J.ok({ puntos: J.puntos }); // y se queda quieto
+      }
+    } catch (e) {
+      __red.falla(e, 'piano');
+      return J.ok({ puntos: J.puntos });
+    }
+    ultimaRaf = requestAnimationFrame(vuelta);
+  };
+  const acaba = (perdida, t) => {
+    if (!J || J.fin) return;
+    J.fin = true;
+    escucha(false);
+    calla();
+    J.quieta = null;
+    const ahora = performance.now();
+    if (!J.puntos) return J.ok({ puntos: 0 });
+    if (t) {
+      J.roja = { t, hasta: ahora + 5000 };
+      J.vuelve = Math.min(J.s, t.r + 0.1); // que se vea cuál ha sido
+    }
+    J.caida = ahora + (perdida ? 750 : 0);
+  };
+
+  /* ---------- El dedo ---------- */
+  const baja = ev => {
+      ev.preventDefault();
+      const r = raiz.getBoundingClientRect();
+      try {
+        toca(ev.clientX - r.left, ev.clientY - r.top);
+      } catch (e) {
+        __red.falla(e, 'piano');
+      }
+    },
+    /* con teclado: 1 a 4, o D F J K */
+    pulsa = ev => {
+      const k = '1234'.indexOf(ev.key) >= 0 ? '1234'.indexOf(ev.key) : 'dfjk'.indexOf(ev.key.toLowerCase());
+      if (k < 0 || ev.key.length > 1 || ev.repeat || ev.ctrlKey || ev.metaKey || !J || J.fin) return;
+      const t = J.v.find(q => !q.dada && q.k === k);
+      toca(P.m.x + (k + 0.5) * P.m.a, t && yDe(t.r) > P.m.h * 0.5 ? yDe(t.r) - P.m.h / 2 : P.m.H);
+    },
+    para = () => {
+      /* se ha ido a otra aplicación o ha girado el móvil: al volver, espera a un toque y no cuenta como fallo */
+      if (!J || J.fin || J.quieta) return;
+      const t = pendiente();
+      if (!t) return;
+      J.vuelve = Math.min(J.s, t.r - 0.9);
+      espera(t);
+    },
+    oculta = () => document.hidden && para();
+  let oye = false;
+  const escucha = si => {
+    if (si === oye) return;
+    oye = si;
+    const f = si ? 'addEventListener' : 'removeEventListener';
+    raiz[f]('pointerdown', baja);
+    raiz[f]('pointerup', despierta); // el iPhone no deja sonar nada hasta que se levanta el dedo
+    window[f]('keydown', pulsa);
+    document[f]('visibilitychange', oculta);
+  };
+  const quieto = () => {
+    escucha(false);
+    cancelAnimationFrame(ultimaRaf);
+    ultimaRaf = 0;
+    J = null;
+  };
+
+  return {
+    id: 'piano',
+    nombre: 'Piano',
+    icono: ICONO,
+    alista: orden => alista(orden),
+    async juega({ tapa, historia }) {
+      const yo = ++turno;
+      quieto();
+      calla();
+      const orden = historia ? 8 : 0.5;
+      alista(orden, !!historia);
+      await taller.listo(P.orden, 4000);
+      return new Promise((ok, no) => {
+        (async () => {
+          await tapa(() => {
+            if (!lz) {
+              lz = lienzo(1, 1, raiz);
+              g = lz.getContext('2d');
+            }
+            J = { ok, s: 0, fila: 1.55, v: [], p: [], calle: 3, cancion: 0, i: 0, n: 0, puntos: 0, bien: 0, fallos: 0, tono: 0, sube: -1, leido: 0, antes: performance.now(), quieta: null };
+            J.quieta = {}; // las primeras nacen sin verse si caen detrás del texto
+            llena();
+            espera(J.v[0]);
+            raiz.removeAttribute('aria-hidden');
+            raiz.classList.add('on');
+            marcador.pon({ juego: 'piano', historia, alSalir: () => acaba(false) });
+            say('Toca la melodía', 'Que no se te escape ni una tecla.');
+            vuelta();
+          });
+          if (yo !== turno || !J) return;
+          escucha(true);
+          /*PRUEBA_PIANO*/
+        })().catch(no);
+      });
+    },
+    quieto,
+    quita() {
+      turno++;
+      pide++;
+      quieto();
+      calla_();
+      raiz.classList.remove('on');
+      raiz.setAttribute('aria-hidden', 'true');
+      sueltaP(P);
+      vacia(raiz);
+      P = lz = g = null;
+    },
+    async ajusta() {
+      if (!P || !J || !raiz.classList.contains('on')) return;
+      const m = medidas();
+      if (m.v === P.m.v) return;
+      para();
+      const vieja = P,
+        yo = turno;
+      const lista = alista(P.orden, P.gafas);
+      /* hasta que estén a la medida nueva valen las de antes, estiradas */
+      const p = P;
+      p.c = { ...vieja.c, ...p.c };
+      await lista;
+      if (yo === turno && J && J.hecho && P === p) dibuja(performance.now());
+    },
+  };
+})();
 /* Texto y toques */
 
 /* ---------- El texto que cuenta la historia ----------
@@ -12711,8 +13252,8 @@ const elige = (() => {
 /* ---------- Las partidas ----------
    Un juego es un objeto con id, nombre, icono(), alista(), juega(), quita() y ajusta(). Aquí se juntan con el marcador, la clasificación, la
    ruleta del viaje y el selector de la tarta. Pase lo que pase dentro de un juego, de aquí se sale: detrás está el vale. */
-const JUEGOS = [bajada, dosmil];
-const juegoDe = id => JUEGOS.find(j => j.id === id) || JUEGOS[JUEGOS.length - 1];
+const JUEGOS = [bajada, dosmil, piano];
+const juegoDe = id => JUEGOS.find(j => j.id === id) || dosmil;
 let jugando = false; // hay un juego, un selector o una clasificación esperando a quien juega: que nadie dé la escena por parada
 /* Una partida, y las que se quieran repetir */
 const partida = async (id, historia) => {
@@ -12792,7 +13333,7 @@ const minijuegos = async () => {
       $('main').classList.remove('aparte');
       vuelve();
     };
-  /* Mientras se mira la sala se van pintando los juegos que hay a la vista, y al elegir uno se suelta el otro: así el elegido sale antes */
+  /* Mientras se mira la sala se van pintando los juegos que hay a la vista, y al elegir uno se sueltan los otros: así el elegido sale antes */
   let mirando = 0;
   const escoge = async ya => {
     const yo = ++mirando;
@@ -13423,7 +13964,7 @@ function abreVale() {
     const hay = (e, c) => $(e).classList.contains(c),
       q = hay('sheet', 'open')
         ? '#5b2bb5'
-        : ['juego', 'dosmil', 'ruleta', 'subida'].some(e => hay(e, 'on'))
+        : ['juego', 'dosmil', 'piano', 'ruleta', 'subida'].some(e => hay(e, 'on'))
           ? '#3ba4ee'
           : tapado
             ? '#6a28c6'
