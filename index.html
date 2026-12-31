@@ -7060,9 +7060,8 @@ const ruleta = (() => {
 })();
 /* ---------- Minijuego: la bajada ----------
    Cuesta abajo y sin fin, con un solo gesto: tocar. En el suelo salta; en el aire hace otra payasada, que lo empuja un poco hacia arriba.
-   El primer muñeco que salta pierde el equilibrio del susto y echa a rodar detrás, cada vez más gordo: es la bola. Chocar no mata, pero
-   frena, y la bola se le echa encima; si no se escapa antes del siguiente choque, se lo traga. Cada vez va todo más deprisa y la bola perdona
-   menos, así que al final siempre se pierde. Los puntos son los metros, más lo que se gane saltando.
+   El primer muñeco que salta pierde el equilibrio del susto y echa a rodar detrás, cada vez más gordo: es la bola. Un choque, y
+   se le echa encima y se lo traga. Cada vez va todo más deprisa y la bola se acerca más, así que al final siempre se pierde. Los puntos son los metros, más lo que se gane saltando.
    Mundo en unidades propias: x avanza, y crece hacia abajo. El fondo son láminas que se deslizan; en el lienzo solo van la nieve de la pista
    (una mancha lisa) y unas pocas figuras ya pintadas. Nada crece con la partida: la cuesta, lo que hay que saltar y lo que salta por el aire
    van en listas fijas que se reutilizan. */
@@ -7899,8 +7898,6 @@ const bajada = (() => {
   /* ---------- La bola ----------
      hueco: lo que le falta para tocarle las colas de los esquís */
   const COLAS = 70,
-    CERCA = 84, // ahí se queda después de un choque
-    peligro = x => 205 + (x - INICIO) / 90, // y si choca otra vez con ella más cerca de esto, se lo traga
     LEJOS = 640,
     /* lo que se escapa por segundo yendo limpio: cada vez menos, y desde los 20 segundos es ella la que gana terreno */
     escapa = x => 32 - (x - INICIO) / 300,
@@ -7949,7 +7946,6 @@ const bajada = (() => {
         pendiente = false, // ha tocado justo antes de caer: salta otra vez en cuanto pise
         gran = false, // el vuelo de una rampa
         payasadas = 0, // las de este vuelo
-        volado = false, // ya ha pasado una rampa
         frena = 0, // el tirón de un choque
         tChoque = 9, // desde el último
         ritmo = 1,
@@ -7967,7 +7963,8 @@ const bajada = (() => {
         saltos = 0,
         suma = 0, // lo ganado en este salto
         saltados = 0,
-        choques = 0;
+        choques = 0,
+        pillado = false; // ha chocado: ya no hay nada que hacer
       let pose = 'suelo',
         tPose = 9,
         posado = false, // en este salto ya ha hecho la suya
@@ -8003,7 +8000,6 @@ const bajada = (() => {
         acerca = 0, // lo que se le va a echar encima, a tirones
         giro = 0,
         lleva = 0, // cuánto lleva pegado
-        avisado = false, // ya se le ha echado encima una vez
         deQuien = null, // el muñeco que era
         tFin = 0,
         dura = 3, // lo que tarda en pararse, y lo que corre hasta entonces
@@ -8268,6 +8264,7 @@ const bajada = (() => {
           sabe = true;
           mano(false);
         }
+        if (pillado) return;
         ansia++;
         if (gran) {
           if (tPose < 0.24 && payasadas) return;
@@ -8358,7 +8355,6 @@ const bajada = (() => {
         hay = 2;
         r = gorda(x);
         hueco = LEJOS;
-        acerca = LEJOS - CERCA;
       };
       const traga = () => {
         fase = TRAGADO;
@@ -8404,10 +8400,10 @@ const bajada = (() => {
             }
             r += (gorda(x) - r) * (1 - Math.exp(-dt * 1.1));
           }
-          if (bT > 2.6) {
+          if (bT > (pillado ? 0.9 : 2.6)) {
             hay = 2;
             hueco = x - COLAS - r - bx;
-            acerca = -250;
+            acerca = pillado ? Math.max(0, hueco) + 140 : -250;
           }
           return;
         }
@@ -8415,7 +8411,7 @@ const bajada = (() => {
         acerca -= q;
         hueco = Math.min(LEJOS, hueco + (gran ? 0 : escapa(x)) * dt - q);
         /* al borde de una rampa se salva por los pelos */
-        if (hueco < 12 && x > rampa.desde - 700 && x < rampa.cae) hueco = 12;
+        if (!pillado && hueco < 12 && x > rampa.desde - 700 && x < rampa.cae) hueco = 12;
         r += (gorda(x) - r) * (1 - Math.exp(-dt));
         const antes = bx;
         bx = Math.min(x - COLAS - hueco - r, gran ? rampa.labio - r : 1e12);
@@ -8476,12 +8472,11 @@ const bajada = (() => {
         posado = true;
         ponPose('nevado', 0);
         vAp = -8;
-        if (hay === 2) {
-          /* el primer aviso, recién nacida, es gratis; y a quien está jugando no se lo traga antes de haber volado una vez */
-          if (avisado && (volado || !saltados) && hueco - Math.max(0, acerca) < peligro(x)) acerca = hueco + 140;
-          else acerca = hueco - CERCA;
-          avisado = true;
-        } else if (!hay && choques > 1) aparece();
+        /* un choque y se acabó: la bola se le echa encima, venga de donde venga */
+        pillado = true;
+        mano(false);
+        if (!hay) aparece();
+        if (hay === 2) acerca = hueco + 140; // si está naciendo, en cuanto eche a rodar
       };
       const saltado = s => {
         s.hecho = 1;
@@ -8539,7 +8534,7 @@ const bajada = (() => {
           y = Math.min(y, g(x));
           vy = -IMPULSO;
           despega(24);
-          gran = volado = true;
+          gran = true;
           payasadas = 0;
           cae = rampa.dura;
           acerca = Math.min(0, acerca);
@@ -10162,7 +10157,7 @@ const nevadaFinal = (g, { W, H, delado }, e, u) => {
 
 /* ---------- El piano ----------
    Caen teclas por cuatro calles y se tocan antes de que se vayan por abajo. Cada una es la nota siguiente de una melodía, y no suena nada más
-   que lo que se toca. Al primer fallo, la cinta se para y espera; al segundo, se acaba. Todo va en un lienzo, con las
+   que lo que se toca. Un fallo, y se acaba. Todo va en un lienzo, con las
    teclas ya pintadas: a cada cuadro solo se copian. Las melodías son populares o sin derechos. */
 const piano = (() => {
   const raiz = $('piano'),
@@ -10334,15 +10329,10 @@ const piano = (() => {
     J.desde = performance.now();
   };
   const falla = t => {
-    /* t: la que toca ahora. El primer fallo se perdona */
+    /* t: la que tocaba. Un fallo y se acabó */
     suena(46, true);
     vibra([30, 40, 30]);
-    if (J.fallos) return acaba(true, t);
-    J.fallos++;
-    J.roja = { t, hasta: performance.now() + 600 };
-    J.vuelve = Math.min(J.s, t.r - 1.2); // la tecla vuelve a la vista y espera
-    espera(t);
-    say('¡Casi!', 'Toca la tecla y sigue.');
+    acaba(true, t);
   };
   const toca = (x, y) => {
     if (!J || J.fin) return;
@@ -10593,7 +10583,7 @@ const piano = (() => {
               lz = lienzo(1, 1, raiz);
               g = lz.getContext('2d');
             }
-            J = { ok, s: 0, fila: 1.55, v: [], p: [], calle: 3, cancion: 0, i: 0, n: 0, puntos: 0, t: 0, fallos: 0, tono: 0, sube: -1, leido: 0, antes: performance.now(), quieta: null };
+            J = { ok, s: 0, fila: 1.55, v: [], p: [], calle: 3, cancion: 0, i: 0, n: 0, puntos: 0, t: 0, tono: 0, sube: -1, leido: 0, antes: performance.now(), quieta: null };
             J.quieta = {}; // las primeras nacen sin verse si caen detrás del texto
             llena();
             espera(J.v[0]);
@@ -10638,8 +10628,8 @@ const piano = (() => {
   };
 })();
 /* ---------- El unicornio volador ----------
-   Se toca y aletea; si no, cae. Hay que pasar entre los pinos y los carámbanos. Al primer choque se queda en el aire esperando otro toque; al
-   segundo, se acaba. Todo en un lienzo, con los dibujos ya pintados. La pantalla mide siempre 800 unidades de alto. */
+   Se toca y aletea; si no, cae. Hay que pasar entre los pinos y los carámbanos. Un choque, y se
+   acaba. Todo en un lienzo, con los dibujos ya pintados. La pantalla mide siempre 800 unidades de alto. */
 const vuela = (() => {
   const raiz = $('vuela'),
     ALTO = 800,
@@ -10786,13 +10776,7 @@ const vuela = (() => {
     vibra([30, 40, 30]);
     nieve(P.m.x + 10, J.y - 10, 22);
     J.sacude = 1;
-    if (J.fallos) return acaba(true);
-    J.fallos++;
-    /* vuelve un poco atrás, a la altura del hueco que le toca, y espera */
-    const o = J.v.find(q => !q.pasado) || J.v[J.v.length - 1];
-    J.va = { s: o.x - P.m.x - 230, y: o.y };
-    espera();
-    say('¡Casi!', 'Toca y sigue volando.');
+    acaba(true); // un choque y se acabó
   };
   const toca = () => {
     if (!J || J.fin) return;
@@ -10968,9 +10952,9 @@ const vuela = (() => {
     if (!J || !raiz.classList.contains('on')) return;
     try {
       paso(performance.now());
-      if (J.sube >= 1) {
+      if (J.sube >= (J.puntos ? 1 : 0)) {
         J.hecho = true;
-        return J.ok({ puntos: J.puntos }); // y se queda quieto
+        return J.ok({ puntos: J.puntos, perdida: true }); // y se queda quieto
       }
     } catch (e) {
       __red.falla(e, 'vuela');
@@ -11045,7 +11029,7 @@ const vuela = (() => {
               lz = lienzo(1, 1, raiz);
               g = lz.getContext('2d');
             }
-            J = { ok, s: 0, y: 400, vy: 0, giro: 0, ala: 1, sig: Math.max(P.m.x + 480, P.m.L * 0.72), y0: 400, hechos: 0, v: [], p: [], e: [], n: 0, puntos: 0, t: 0, velo: 1, fallos: 0, tono: 0, sube: -1, sacude: 0, antes: performance.now() };
+            J = { ok, s: 0, y: 400, vy: 0, giro: 0, ala: 1, sig: Math.max(P.m.x + 480, P.m.L * 0.72), y0: 400, hechos: 0, v: [], p: [], e: [], n: 0, puntos: 0, t: 0, velo: 1, tono: 0, sube: -1, sacude: 0, antes: performance.now() };
             llena();
             espera();
             raiz.removeAttribute('aria-hidden');
@@ -13749,8 +13733,9 @@ const partida = async (id, historia) => {
   addEventListener('popstate', atras);
   try {
     for (;;) {
-      const { puntos } = await j.juega({ tapa, historia });
+      const { puntos, perdida } = await j.juega({ tapa, historia });
       marcador.quita();
+      if (!puntos && perdida) continue; // ha caído en lo primero: no hay nada que apuntar, otra vez desde el principio
       if (!puntos || (await tabla.resultado({ juego: id, puntos, historia })) !== 'otra') return;
     }
   } finally {
